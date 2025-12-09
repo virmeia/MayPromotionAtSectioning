@@ -13,13 +13,11 @@ public class AccountManager {
     private static final String CREDENTIALS_FILE = "src/main/resources/data/LoginCredentials.txt";
     private static final String HISTORY_FILE = "src/main/resources/data/AccountActivityLogs.txt";
     private static final String STUDENT_FILE = "src/main/resources/data/StudentsData.txt"; 
+    private static final String TEACHER_FILE = "src/main/resources/data/FacultysData.txt";
     private static final String ADMIN_FILE = "src/main/resources/data/AdminsData.txt";
 
     public static boolean createAccount(String id, String username, String password, String role) {
-        if (id.contains(",") || password.contains(",") || role.contains(",")) {
-            return false;
-        }
-
+        if (id.contains(",") || password.contains(",") || role.contains(",")) return false;
         if (idExists(id)) return false;
 
         try {
@@ -122,12 +120,10 @@ public class AccountManager {
 
                 String[] data = line.split(",");
                 if (data.length >= 3) {
-                    accounts.add(new String[]{data[0], data[0], data[1], data[2]});
+                    accounts.add(new String[]{data[0], data[0], data[2], "Active"});
                 }
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        } catch (Exception e) {}
         return accounts;
     }
 
@@ -147,15 +143,28 @@ public class AccountManager {
         List<String[]> students = StudentManager.getAllStudents();
         for (String[] s : students) {
             String id = s[0];
-            String fullName = s[1]; 
+            String fullName = s[1];
             
             if (!registeredIDs.contains(id)) {
-                String defaultPass = id; 
+                String defaultPass = id;
                 if (fullName.contains(",")) {
                     defaultPass = fullName.split(",")[0].trim().replace(" ", "");
                 }
-
                 pendingList.add(new String[]{id, fullName, "STUDENT", defaultPass});
+            }
+        }
+
+        List<String[]> faculty = FacultyManager.getAllFaculty();
+        for (String[] f : faculty) {
+            String id = f[0];
+            String fullName = f[1];
+            
+            if (!registeredIDs.contains(id)) {
+                String defaultPass = id;
+                if (fullName.contains(",")) {
+                    defaultPass = fullName.split(",")[0].trim().replace(" ", "");
+                }
+                pendingList.add(new String[]{id, fullName, "TEACHER", defaultPass});
             }
         }
         
@@ -188,7 +197,7 @@ public class AccountManager {
     }
 
     public static String getSurname(String targetID) {
-        String[] filesToCheck = { STUDENT_FILE, ADMIN_FILE };
+        String[] filesToCheck = { STUDENT_FILE, TEACHER_FILE, ADMIN_FILE };
         
         for (String filePath : filesToCheck) {
             File file = new File(filePath);

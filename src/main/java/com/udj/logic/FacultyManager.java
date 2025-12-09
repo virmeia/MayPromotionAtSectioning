@@ -26,8 +26,7 @@ public class FacultyManager {
                             if (num >= nextNumber) {
                                 nextNumber = num + 1;
                             }
-                        } catch (NumberFormatException e) {
-                            // Ignore lines with malformed IDs
+                        } catch (NumberFormatException e) {                   
                         }
                     }
                 }
@@ -44,7 +43,6 @@ public class FacultyManager {
         try (BufferedReader br = new BufferedReader(new FileReader(FACULTY_FILE))) {
             String line;
             while ((line = br.readLine()) != null) {
-                // Check with the new separator to ensure exact match
                 if (line.startsWith(id + SEPARATOR)) {
                     return true;
                 }
@@ -66,7 +64,6 @@ public class FacultyManager {
             }
 
             BufferedWriter bw = new BufferedWriter(new FileWriter(file, true));
-            // Save using " | " separator
             bw.write(id + SEPARATOR + name + SEPARATOR + department + SEPARATOR + 
                      employmentType + SEPARATOR + college + SEPARATOR + email + SEPARATOR + city);
             bw.newLine();
@@ -150,7 +147,6 @@ public class FacultyManager {
         }
     }
     
-    // DELETE FACULTY
     public static boolean deleteFaculty(String id) {
         List<String> lines = new ArrayList<>();
         boolean found = false;

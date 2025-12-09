@@ -1,7 +1,5 @@
 package com.udj.gui;
 
-import com.udj.gui.components.FAddSaveConfirm;
-import com.udj.gui.components.CustomComboBox;
 import com.udj.logic.FacultyManager;
 
 public class AddFaculty extends javax.swing.JDialog {   
@@ -27,7 +25,6 @@ public class AddFaculty extends javax.swing.JDialog {
     private void initComponents() {
 
         BGPanel = new javax.swing.JPanel();
-        NewFacultyLabel = new javax.swing.JLabel();
         NameFormat = new javax.swing.JLabel();
         Name = new javax.swing.JTextField();
         FacultyID = new javax.swing.JTextField();
@@ -40,61 +37,64 @@ public class AddFaculty extends javax.swing.JDialog {
         Save = new javax.swing.JButton();
         Back = new javax.swing.JLabel();
         BackB = new com.udj.gui.components.ButtonLabelBG();
-        AddBG = new javax.swing.JLabel();
+        NewFacultyLabel = new javax.swing.JLabel();
+        AddBG = new com.udj.gui.components.ButtonLabelBG();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         BGPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        NewFacultyLabel.setFont(new java.awt.Font("Product Sans", 1, 18)); // NOI18N
-        NewFacultyLabel.setForeground(new java.awt.Color(255, 255, 255));
-        NewFacultyLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        NewFacultyLabel.setText("NEW FACULTY");
-        BGPanel.add(NewFacultyLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 540, 40));
-
         NameFormat.setFont(new java.awt.Font("Arial", 0, 8)); // NOI18N
         NameFormat.setText("Format: SURNAME, Given Name Middle Name");
         BGPanel.add(NameFormat, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 85, 250, -1));
 
+        Name.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         Name.setBorder(null);
         BGPanel.add(Name, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 101, 290, 18));
 
         FacultyID.setBackground(new java.awt.Color(242, 242, 242));
+        FacultyID.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         FacultyID.setForeground(new java.awt.Color(102, 102, 102));
         FacultyID.setBorder(null);
+        FacultyID.setFocusable(false);
+        FacultyID.setRequestFocusEnabled(false);
         BGPanel.add(FacultyID, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 129, 290, 18));
 
         Department.setBackground(new java.awt.Color(242, 216, 255));
-        Department.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select Department -", "Computer Studies Department", "Chemistry Department", "Engineering Department", "Entrepreneurship and Management Department" }));
+        Department.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select Department -", "General Education Department", "Computer Studies Department", "Chemistry Department", "Engineering Department", "Management Department" }));
         Department.setFocusable(false);
         BGPanel.add(Department, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 156, 315, 18));
 
         EmploymentType.setBackground(new java.awt.Color(242, 216, 255));
-        EmploymentType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select Employment Type -", "Part-Time", "Full Time", " " }));
+        EmploymentType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select Employment Type -", "Part-Time", "Full Time" }));
         BGPanel.add(EmploymentType, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 183, 315, 18));
 
         College.setBackground(new java.awt.Color(242, 216, 255));
-        College.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select College -", "College of Science", "College of Engineering", "College of Liberal Arts", " " }));
+        College.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select College -", "College of Science", "College of Engineering", "College of Liberal Arts" }));
         BGPanel.add(College, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 230, 315, 18));
 
+        Email.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         Email.setBorder(null);
         BGPanel.add(Email, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 259, 290, 18));
 
+        City.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         City.setBorder(null);
         BGPanel.add(City, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 286, 290, 18));
 
         Clear.setBorderPainted(false);
         Clear.setContentAreaFilled(false);
+        Clear.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         Clear.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 ClearMouseClicked(evt);
             }
         });
-        BGPanel.add(Clear, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 353, 80, 30));
+        BGPanel.add(Clear, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 360, 80, 20));
 
         Save.setBorderPainted(false);
         Save.setContentAreaFilled(false);
+        Save.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         Save.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 SaveMouseClicked(evt);
@@ -118,6 +118,12 @@ public class AddFaculty extends javax.swing.JDialog {
 
         BackB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/BackIconSmall.png"))); // NOI18N
         BGPanel.add(BackB, new org.netbeans.lib.awtextra.AbsoluteConstraints(509, 12, -1, -1));
+
+        NewFacultyLabel.setFont(new java.awt.Font("Product Sans", 1, 18)); // NOI18N
+        NewFacultyLabel.setForeground(new java.awt.Color(255, 255, 255));
+        NewFacultyLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        NewFacultyLabel.setText("NEW FACULTY");
+        BGPanel.add(NewFacultyLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 540, 40));
 
         AddBG.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Faculty.png"))); // NOI18N
         BGPanel.add(AddBG, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 540, 400));

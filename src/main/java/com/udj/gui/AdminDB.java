@@ -14,31 +14,91 @@ public class AdminDB extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AdminDB.class.getName());
     private final JPanel contentPanel;
     private final CardLayout cardLayout;
+    private String currentAdminName; 
+    private String currentAdminID;
 
-    public AdminDB() {
-       initComponents();
+    public AdminDB(String adminID) {
+        this.currentAdminID = adminID;
+ 
+        initComponents();
 
-       updateDashboardData();
+        updateDashboardData();
+        loadUserProfile();
+        cardLayout = new CardLayout();
+        contentPanel = new JPanel(cardLayout);
+        contentPanel.setOpaque(false);
+        contentPanel.setBackground(new Color(244, 232, 250));
+        contentPanel.setBounds(0, 0, 1000, 600);
 
-       cardLayout = new CardLayout();
-       contentPanel = new JPanel(cardLayout);
-       contentPanel.setOpaque(false);
-       contentPanel.setBackground(new Color(244, 232, 250));
-       contentPanel.setBounds(0, 0, 1000, 600);
+        contentPanel.add(new StudentManagement(this), "STUDENT_MANAGEMENT");
+        contentPanel.add(new FacultyManagement(this), "FACULTY_MANAGEMENT");
+        contentPanel.add(new CoursesCurriculumManagement(this), "COURSES_AND_CURRICULUM");
+        contentPanel.add(new SystemAccountManagement(this), "SYSTEM_AND_ACCOUNT");
 
-       contentPanel.add(new StudentManagement(this), "STUDENT_MANAGEMENT");
-       contentPanel.add(new FacultyManagement(this), "FACULTY_MANAGEMENT");
-       contentPanel.add(new CoursesCurriculumManagement(this), "COURSES_AND_CURRICULUM");
-       contentPanel.add(new SystemAccountManagement(this), "SYSTEM_AND_ACCOUNT");
-
-
-       BGPanel.add(contentPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 600));
-       contentPanel.setVisible(false);
-       JLayeredPane layeredPane = getLayeredPane();
-       layeredPane.add(contentPanel, JLayeredPane.PALETTE_LAYER);
-       
-       contentPanel.setVisible(false);
-       hideAllHighlights();       
+        BGPanel.add(contentPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 600));
+        contentPanel.setVisible(false);
+        JLayeredPane layeredPane = getLayeredPane();
+        layeredPane.add(contentPanel, JLayeredPane.PALETTE_LAYER);
+        contentPanel.setVisible(false);
+        hideAllHighlights();       
+    }
+    
+    public String getCurrentAdminID() {
+        return this.currentAdminID;
+    }
+    
+    public String getCurrentAdminName() {
+        return this.currentAdminName;
+    }
+    
+    public void loadUserProfile() {
+        String[] adminData = com.udj.logic.AdminManager.getAdmin(currentAdminID);
+        
+        if (adminData != null) {
+            String fullName = adminData[1];
+            this.currentAdminName = fullName;
+            AdminName.setText(fullName);
+            AdminID.setText(currentAdminID);
+        }
+    }
+ 
+    public void updateDashboardData() { 
+        int studentCount = countLinesInFile(STUDENTS_FILE);
+        int facultyCount = countLinesInFile(FACULTY_FILE); 
+        int courseCount = countLinesInFile(COURSES_FILE);   
+        
+        TotalStudents.setText(String.valueOf(studentCount));
+        TotalFaculty.setText(String.valueOf(facultyCount));
+        TotalCourses.setText(String.valueOf(courseCount));
+        
+        TotalStudents.repaint();
+        TotalFaculty.repaint();
+        TotalCourses.repaint();
+    }
+    
+    public void showPanel(String name) {
+        setMainNavigationVisible(false);
+        contentPanel.setVisible(true);
+        
+        TotalStudents.setVisible(false); 
+        TotalFaculty.setVisible(false);
+        TotalCourses.setVisible(false);
+        
+        cardLayout.show(contentPanel, name);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+    
+    public void showDashboard() {
+        contentPanel.setVisible(false);
+        setMainNavigationVisible(true);
+        hideAllHighlights();
+     
+        TotalStudents.setVisible(true);
+        TotalFaculty.setVisible(true);
+        TotalCourses.setVisible(true);
+        
+        updateDashboardData();
     }
     
     private int countLinesInFile(String resourcePath) {
@@ -61,40 +121,6 @@ public class AdminDB extends javax.swing.JFrame {
             return 0;
         }
         return lineCount;
-    }
-
-    private void updateDashboardData() {
-        int studentCount = countLinesInFile(STUDENTS_FILE);
-        int facultyCount = countLinesInFile(FACULTY_FILE); 
-        int courseCount = countLinesInFile(COURSES_FILE);   
-        TotalStudents.setText(String.valueOf(studentCount));
-        TotalFaculty.setText(String.valueOf(facultyCount));
-        TotalCourses.setText(String.valueOf(courseCount));
-    } 
-    
-     public void showPanel(String name) {
-        setMainNavigationVisible(false);
-        contentPanel.setVisible(true);
-        
-        TotalStudents.setVisible(false); 
-        TotalFaculty.setVisible(false);
-        TotalCourses.setVisible(false);
-        
-        cardLayout.show(contentPanel, name);
-        contentPanel.revalidate();
-        contentPanel.repaint();
-    }
-    
-    public void showDashboard() {
-        contentPanel.setVisible(false);
-        setMainNavigationVisible(true);
-        hideAllHighlights();
-        
-        TotalStudents.setVisible(true);
-        TotalFaculty.setVisible(true);
-        TotalCourses.setVisible(true);
-        
-        updateDashboardData();
     }
     
     private void setMainNavigationVisible(boolean visible) {
@@ -140,6 +166,8 @@ public class AdminDB extends javax.swing.JFrame {
     private void initComponents() {
 
         BGPanel = new com.udj.gui.components.Background();
+        AdminName = new javax.swing.JLabel();
+        AdminID = new javax.swing.JLabel();
         CoursesnCurriC = new javax.swing.JButton();
         SystemC = new javax.swing.JButton();
         StudentC = new javax.swing.JButton();
@@ -154,10 +182,19 @@ public class AdminDB extends javax.swing.JFrame {
         TotalCourses = new javax.swing.JTextField();
         AdminBG = new com.udj.gui.components.ButtonLabelBG();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
+        setResizable(false);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         BGPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        AdminName.setFont(new java.awt.Font("Product Sans", 1, 15)); // NOI18N
+        AdminName.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        BGPanel.add(AdminName, new org.netbeans.lib.awtextra.AbsoluteConstraints(598, 81, 300, 30));
+
+        AdminID.setFont(new java.awt.Font("Arial", 0, 11)); // NOI18N
+        AdminID.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        BGPanel.add(AdminID, new org.netbeans.lib.awtextra.AbsoluteConstraints(758, 87, 140, 50));
 
         CoursesnCurriC.setBorderPainted(false);
         CoursesnCurriC.setContentAreaFilled(false);
@@ -269,7 +306,6 @@ public class AdminDB extends javax.swing.JFrame {
         TotalFaculty.setEnabled(false);
         TotalFaculty.setOpaque(true);
         TotalFaculty.setSelectionColor(new java.awt.Color(51, 0, 51));
-        TotalFaculty.addActionListener(this::TotalFacultyActionPerformed);
         BGPanel.add(TotalFaculty, new org.netbeans.lib.awtextra.AbsoluteConstraints(805, 414, 53, 18));
 
         TotalCourses.setEditable(false);
@@ -347,12 +383,10 @@ public class AdminDB extends javax.swing.JFrame {
         FacultyC1.setVisible(false);
     }//GEN-LAST:event_FacultyCMouseExited
 
-    private void TotalFacultyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TotalFacultyActionPerformed
-
-    }//GEN-LAST:event_TotalFacultyActionPerformed
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel AdminBG;
+    private javax.swing.JLabel AdminID;
+    private javax.swing.JLabel AdminName;
     private javax.swing.JPanel BGPanel;
     private javax.swing.JButton CoursesnCurriC;
     private javax.swing.JButton CoursesnCurriC1;

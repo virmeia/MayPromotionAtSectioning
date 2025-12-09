@@ -162,12 +162,12 @@ public class StudentLogin extends javax.swing.JFrame {
             switch (role) {
                 case "STUDENT" -> {
                     JOptionPane.showMessageDialog(this, "Login successful!", "Welcome", JOptionPane.INFORMATION_MESSAGE);
+                    this.dispose(); 
                     if (mainAppFrame != null) { 
                         mainAppFrame.dispose(); 
                     }
-                   // StudentDashboard studentScreen = new StudentDashboard(); // Replace with your actual class
-                   // studentScreen.setVisible(true);
-                    this.dispose(); 
+                    StudentProfileMain.setLoggedInStudentId(username);
+                    new StudentProfileMain().setVisible(true);  
                 }
                 case "TEACHER", "ADMIN" -> {
                     JOptionPane.showMessageDialog(this, "This account is not for student login. Please use the appropriate login screen.", "Wrong Login", JOptionPane.WARNING_MESSAGE);

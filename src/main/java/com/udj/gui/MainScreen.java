@@ -1,5 +1,7 @@
 package com.udj.gui;
 
+import com.udj.gui.components.AboutUDJ;
+
 public class MainScreen extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainScreen.class.getName());

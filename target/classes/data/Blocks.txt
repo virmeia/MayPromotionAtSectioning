@@ -1,0 +1,2 @@
+BSIT-1A,BSIT,First Year,1st Semester
+BSIT-1A,BSIT,First Year,2nd Semester

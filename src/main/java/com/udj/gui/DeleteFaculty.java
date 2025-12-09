@@ -41,6 +41,7 @@ public class DeleteFaculty extends javax.swing.JDialog {
 
         Yes.setBorderPainted(false);
         Yes.setContentAreaFilled(false);
+        Yes.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         Yes.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 YesMouseClicked(evt);
@@ -50,6 +51,7 @@ public class DeleteFaculty extends javax.swing.JDialog {
 
         No.setBorderPainted(false);
         No.setContentAreaFilled(false);
+        No.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         No.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 NoMouseClicked(evt);
@@ -72,7 +74,6 @@ public class DeleteFaculty extends javax.swing.JDialog {
         confirmed = false; 
         setVisible(false);
     }//GEN-LAST:event_NoMouseClicked
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel DeleteBG;

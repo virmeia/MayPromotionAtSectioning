@@ -160,11 +160,11 @@ public class TeacherLogin extends javax.swing.JFrame {
     }//GEN-LAST:event_UsernameFActionPerformed
 
     private void jPasswordField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jPasswordField1ActionPerformed
-     
+    
     }//GEN-LAST:event_jPasswordField1ActionPerformed
 
     private void LoginButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_LoginButtonMouseClicked
-         String username = UsernameF.getText().trim();
+        String username = UsernameF.getText().trim();
         String password = new String(jPasswordField1.getPassword());
 
         if (username.isEmpty() || password.isEmpty()) {
@@ -180,12 +180,12 @@ public class TeacherLogin extends javax.swing.JFrame {
             switch (role) {
                 case "TEACHER" -> {
                     JOptionPane.showMessageDialog(this, "Login successful!", "Welcome", JOptionPane.INFORMATION_MESSAGE);
+                    this.dispose(); 
                     if (mainAppFrame != null) { 
                         mainAppFrame.dispose();
                     }
-                    TeacherMainScreen teacherms = new TeacherMainScreen(); 
-                    teacherms.setVisible(true);
-                    this.dispose(); 
+                    TeacherMainScreen.setLoggedInTeacherId(username);
+                    new TeacherMainScreen().setVisible(true);  
                 }
                 case "STUDENT", "ADMIN" -> {
                     JOptionPane.showMessageDialog(this, "This account is not for teacher login. Please use the appropriate login screen.", "Wrong Login", JOptionPane.WARNING_MESSAGE);

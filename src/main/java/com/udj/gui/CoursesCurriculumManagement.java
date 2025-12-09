@@ -1,7 +1,5 @@
 package com.udj.gui;
 
-import com.udj.gui.components.CustomComboBox;
-import com.udj.gui.components.CustomScrollBarUI;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -24,22 +22,44 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
     public CoursesCurriculumManagement(AdminDB parentFrame) {
         this.parentFrame = parentFrame;
         initComponents();
+        updateAdminInfo();
         
         courseModel = (DefaultTableModel) CourseTable.getModel();
         scheduleModel = (DefaultTableModel) ScheduleTable.getModel(); 
-        loadCourseData();
-        loadScheduleData();  
+        
         styleTable();
         styleScrollBar();
         styleTabbedPane();
-        filterAndReloadCourseData();
+        
         DashboardC1.setVisible(false);
         StudentC1.setVisible(false);
         FacultyC1.setVisible(false);
         CoursesnCurriC1.setVisible(true);
         SystemC1.setVisible(false);  
-        CustomComboBox.applyStyle(DepartmentCB); CustomComboBox.applyStyle(YearLevelCB); CustomComboBox.applyStyle(SemesterCB);
-        DepartmentCB.setBorder(new LineBorder(new Color(0x8750A6), 1, true)); YearLevelCB.setBorder(new LineBorder(new Color(0x8750A6), 1, true)); SemesterCB.setBorder(new LineBorder(new Color(0x8750A6), 1, true));
+        
+        CustomComboBox.applyStyle(DepartmentCB); 
+        CustomComboBox.applyStyle(YearLevelCB); 
+        DepartmentCB.setBorder(new LineBorder(new Color(0x8750A6), 1, true)); 
+        YearLevelCB.setBorder(new LineBorder(new Color(0x8750A6), 1, true)); 
+
+        Search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { filterAndReloadCourseData(); }
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { filterAndReloadCourseData(); }
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { filterAndReloadCourseData(); }
+        });
+
+        loadCourseData();
+        loadScheduleData();
+    }
+    
+   private void updateAdminInfo() {
+        String name = parentFrame.getCurrentAdminName();
+        String id = parentFrame.getCurrentAdminID();
+        if (AdminName != null) AdminName.setText(name); 
+        if (AdminID != null) AdminID.setText(id);     
     }
     
     public void loadCourseData() {
@@ -47,24 +67,38 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
 
         String selectedDept = DepartmentCB.getSelectedItem().toString();
         String selectedYear = YearLevelCB.getSelectedItem().toString();
-        String selectedSemester = SemesterCB.getSelectedItem().toString();
 
-        String deptFilter = selectedDept.equals("Departments") ? "ALL_FILTER" : selectedDept;
-        String yearFilter = selectedYear.equals("Year Levels") ? "ALL_FILTER" : selectedYear;
-        String semFilter = selectedSemester.equals("Semesters") ? "ALL_FILTER" : selectedSemester;
+        String searchText = Search.getText().trim();
+        boolean isSearching = !searchText.isEmpty() && !searchText.equals(PLACEHOLDER_TEXT);
 
+        String deptFilter = (selectedDept.equals("ALL")) ? "SHOW_EVERYTHING" : selectedDept;
+        String yearFilter = (selectedYear.equals("ALL")) ? "SHOW_EVERYTHING" : selectedYear;
+      
         List<String[]> courses = com.udj.logic.CourseManager.getAllCourses(); 
 
         for (String[] row : courses) {
+            String rowCode = row[0];
+            String rowDesc = row[1];
             String rowDept = row[3];      
             String rowYear = row[4];      
             String rowSemester = row[5];  
 
-            boolean deptMatch = deptFilter.equals("ALL_FILTER") || rowDept.equalsIgnoreCase(deptFilter);
-            boolean yearMatch = yearFilter.equals("ALL_FILTER") || rowYear.equalsIgnoreCase(yearFilter);
-            boolean semMatch = semFilter.equals("ALL_FILTER") || rowSemester.equalsIgnoreCase(semFilter);
+            boolean deptMatch = false;
+            if (deptFilter.equals("SHOW_EVERYTHING")) {
+                deptMatch = true; 
+            } else {
+                deptMatch = rowDept.equalsIgnoreCase(deptFilter);
+            }
 
-            if (deptMatch && yearMatch && semMatch) {
+            boolean yearMatch = yearFilter.equals("SHOW_EVERYTHING") || rowYear.equalsIgnoreCase(yearFilter);
+         
+            boolean searchMatch = true;
+            if (isSearching) {
+                searchMatch = rowCode.toUpperCase().contains(searchText.toUpperCase()) || 
+                              rowDesc.toUpperCase().contains(searchText.toUpperCase());
+            }
+
+            if (deptMatch && yearMatch && searchMatch) {
                 courseModel.addRow(row);
             }
         }
@@ -72,17 +106,65 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
     
     public void loadScheduleData() {
         scheduleModel.setRowCount(0);
+        
+        String selectedDept = DepartmentCB.getSelectedItem().toString();
+        String selectedYear = YearLevelCB.getSelectedItem().toString();
+        String searchText = Search.getText().trim();
+        boolean isSearching = !searchText.isEmpty() && !searchText.equals(PLACEHOLDER_TEXT);
+
+        String deptFilter = selectedDept.equals("ALL") ? "ALL_FILTER" : selectedDept;
+        String yearFilter = selectedYear.equals("ALL") ? "ALL_FILTER" : selectedYear;
+
         List<String[]> schedules = com.udj.logic.ScheduleManager.getAllSchedules();
+        
         for (String[] row : schedules) {
-            scheduleModel.addRow(row);
+            String block = row[1];
+            String code = row[2];
+            String instructor = row[6];
+
+            boolean deptMatch = deptFilter.equals("ALL_FILTER") || isBlockInDept(block, deptFilter);
+            boolean yearMatch = yearFilter.equals("ALL_FILTER") || isBlockInYear(block, yearFilter);
+
+            boolean searchMatch = true;
+            if (isSearching) {
+                searchMatch = block.toUpperCase().contains(searchText.toUpperCase()) ||
+                              code.toUpperCase().contains(searchText.toUpperCase()) ||
+                              instructor.toUpperCase().contains(searchText.toUpperCase());
+            }
+
+            if (deptMatch && yearMatch && searchMatch) {
+                scheduleModel.addRow(row);
+            }
         }
+    }
+
+    private boolean isBlockInDept(String block, String selectedDept) {
+        String prefix = block.split("-")[0].toUpperCase();
+        return switch (selectedDept) {
+            case "Computer Studies" -> prefix.equals("BSCS") || prefix.equals("BSIT") || prefix.equals("BSIS");
+            case "Engineering" -> prefix.equals("BSCE") || prefix.equals("BSEE") || prefix.equals("BSME") || prefix.equals("BSECE");
+            case "Chemistry" -> prefix.equals("BSES") || prefix.equals("BASLT");
+            case "Management" -> prefix.equals("BSHM") || prefix.equals("BSEntrep");
+            default -> false;
+        };
+    }
+
+    private boolean isBlockInYear(String block, String selectedYear) {
+        if (!block.contains("-")) return false;
+        String suffix = block.split("-")[1];
+        return switch (selectedYear) {
+            case "First Year" -> suffix.equals("1");
+            case "Second Year" -> suffix.equals("2");
+            case "Third Year" -> suffix.equals("3");
+            case "Fourth Year" -> suffix.equals("4");
+            default -> false;
+        };
     }
     
     private void filterAndReloadCourseData() {
         if (MainTabbedPane.getSelectedIndex() == 0) {
             loadCourseData();
-        }
-        if (MainTabbedPane.getSelectedIndex() == 1) {
+        } else if (MainTabbedPane.getSelectedIndex() == 1) {
             loadScheduleData();
         }
     }
@@ -146,6 +228,8 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
         center.setHorizontalAlignment(javax.swing.JLabel.CENTER);
         CourseTable.setDefaultRenderer(Object.class, center);
         ScheduleTable.setDefaultRenderer(Object.class, center);
+        CourseTable.setRowHeight(25);
+        ScheduleTable.setRowHeight(25);
     }
     
     class CustomTabUI extends javax.swing.plaf.basic.BasicTabbedPaneUI {
@@ -192,7 +276,6 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
         ScheduleTable = new javax.swing.JTable();
         DepartmentCB = new javax.swing.JComboBox<>();
         YearLevelCB = new javax.swing.JComboBox<>();
-        SemesterCB = new javax.swing.JComboBox<>();
         Search = new javax.swing.JTextField();
         Add = new javax.swing.JLabel();
         Edit = new javax.swing.JLabel();
@@ -206,6 +289,11 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
         FacultyC1 = new com.udj.gui.components.ButtonBG();
         CoursesnCurriC1 = new com.udj.gui.components.ButtonBG();
         SystemC1 = new com.udj.gui.components.ButtonBG();
+        AdminName = new javax.swing.JLabel();
+        AdminID = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
         CCMBG = new com.udj.gui.components.ButtonLabelBG();
 
         setOpaque(false);
@@ -215,10 +303,20 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
         MainTabbedPane.setTabLayoutPolicy(javax.swing.JTabbedPane.SCROLL_TAB_LAYOUT);
         MainTabbedPane.setFont(new java.awt.Font("Product Sans", 1, 12)); // NOI18N
         MainTabbedPane.setOpaque(true);
+        MainTabbedPane.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                MainTabbedPaneMouseClicked(evt);
+            }
+        });
 
         CourseScrollPane.setBackground(new java.awt.Color(238, 221, 242));
         CourseScrollPane.setBorder(null);
         CourseScrollPane.setColumnHeaderView(null);
+        CourseScrollPane.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                CourseScrollPaneMouseClicked(evt);
+            }
+        });
 
         CourseTable.setAutoCreateRowSorter(true);
         CourseTable.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
@@ -245,15 +343,22 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
         CourseTable.getTableHeader().setReorderingAllowed(false);
         CourseScrollPane.setViewportView(CourseTable);
         if (CourseTable.getColumnModel().getColumnCount() > 0) {
-            CourseTable.getColumnModel().getColumn(0).setResizable(false);
-            CourseTable.getColumnModel().getColumn(0).setPreferredWidth(40);
+            CourseTable.getColumnModel().getColumn(0).setMinWidth(100);
+            CourseTable.getColumnModel().getColumn(0).setPreferredWidth(100);
+            CourseTable.getColumnModel().getColumn(0).setMaxWidth(100);
             CourseTable.getColumnModel().getColumn(1).setResizable(false);
-            CourseTable.getColumnModel().getColumn(1).setPreferredWidth(90);
-            CourseTable.getColumnModel().getColumn(2).setResizable(false);
-            CourseTable.getColumnModel().getColumn(2).setPreferredWidth(25);
-            CourseTable.getColumnModel().getColumn(3).setResizable(false);
-            CourseTable.getColumnModel().getColumn(4).setResizable(false);
-            CourseTable.getColumnModel().getColumn(5).setResizable(false);
+            CourseTable.getColumnModel().getColumn(2).setMinWidth(80);
+            CourseTable.getColumnModel().getColumn(2).setPreferredWidth(80);
+            CourseTable.getColumnModel().getColumn(2).setMaxWidth(80);
+            CourseTable.getColumnModel().getColumn(3).setMinWidth(110);
+            CourseTable.getColumnModel().getColumn(3).setPreferredWidth(110);
+            CourseTable.getColumnModel().getColumn(3).setMaxWidth(110);
+            CourseTable.getColumnModel().getColumn(4).setMinWidth(100);
+            CourseTable.getColumnModel().getColumn(4).setPreferredWidth(100);
+            CourseTable.getColumnModel().getColumn(4).setMaxWidth(100);
+            CourseTable.getColumnModel().getColumn(5).setMinWidth(100);
+            CourseTable.getColumnModel().getColumn(5).setPreferredWidth(100);
+            CourseTable.getColumnModel().getColumn(5).setMaxWidth(100);
         }
 
         MainTabbedPane.addTab("  Course Management  ", CourseScrollPane);
@@ -261,6 +366,11 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
         ScheduleScrollPane.setBackground(new java.awt.Color(238, 221, 242));
         ScheduleScrollPane.setBorder(null);
         ScheduleScrollPane.setColumnHeaderView(null);
+        ScheduleScrollPane.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                ScheduleScrollPaneMouseClicked(evt);
+            }
+        });
 
         ScheduleTable.setAutoCreateRowSorter(true);
         ScheduleTable.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
@@ -287,17 +397,25 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
         ScheduleTable.getTableHeader().setReorderingAllowed(false);
         ScheduleScrollPane.setViewportView(ScheduleTable);
         if (ScheduleTable.getColumnModel().getColumnCount() > 0) {
-            ScheduleTable.getColumnModel().getColumn(0).setResizable(false);
-            ScheduleTable.getColumnModel().getColumn(1).setResizable(false);
-            ScheduleTable.getColumnModel().getColumn(1).setPreferredWidth(40);
-            ScheduleTable.getColumnModel().getColumn(2).setResizable(false);
-            ScheduleTable.getColumnModel().getColumn(2).setPreferredWidth(90);
-            ScheduleTable.getColumnModel().getColumn(3).setResizable(false);
-            ScheduleTable.getColumnModel().getColumn(3).setPreferredWidth(25);
-            ScheduleTable.getColumnModel().getColumn(4).setResizable(false);
-            ScheduleTable.getColumnModel().getColumn(5).setResizable(false);
+            ScheduleTable.getColumnModel().getColumn(0).setMinWidth(100);
+            ScheduleTable.getColumnModel().getColumn(0).setPreferredWidth(100);
+            ScheduleTable.getColumnModel().getColumn(0).setMaxWidth(100);
+            ScheduleTable.getColumnModel().getColumn(1).setMinWidth(85);
+            ScheduleTable.getColumnModel().getColumn(1).setPreferredWidth(85);
+            ScheduleTable.getColumnModel().getColumn(1).setMaxWidth(85);
+            ScheduleTable.getColumnModel().getColumn(2).setMinWidth(100);
+            ScheduleTable.getColumnModel().getColumn(2).setPreferredWidth(100);
+            ScheduleTable.getColumnModel().getColumn(2).setMaxWidth(100);
+            ScheduleTable.getColumnModel().getColumn(3).setMinWidth(85);
+            ScheduleTable.getColumnModel().getColumn(3).setPreferredWidth(85);
+            ScheduleTable.getColumnModel().getColumn(3).setMaxWidth(85);
+            ScheduleTable.getColumnModel().getColumn(4).setMinWidth(85);
+            ScheduleTable.getColumnModel().getColumn(4).setPreferredWidth(85);
+            ScheduleTable.getColumnModel().getColumn(4).setMaxWidth(85);
+            ScheduleTable.getColumnModel().getColumn(5).setMinWidth(85);
+            ScheduleTable.getColumnModel().getColumn(5).setPreferredWidth(85);
+            ScheduleTable.getColumnModel().getColumn(5).setMaxWidth(85);
             ScheduleTable.getColumnModel().getColumn(6).setResizable(false);
-            ScheduleTable.getColumnModel().getColumn(6).setPreferredWidth(25);
         }
 
         MainTabbedPane.addTab("  Class Scheduling  ", ScheduleScrollPane);
@@ -305,29 +423,21 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
         add(MainTabbedPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(272, 216, 697, 344));
         MainTabbedPane.getAccessibleContext().setAccessibleName("MainTab");
 
-        DepartmentCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Departments", "Computer Studies", "Chemistry", "Engineering", "Management" }));
+        DepartmentCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ALL", "General Education", "Computer Studies", "Chemistry", "Engineering", "Management" }));
         DepartmentCB.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 DepartmentCBActionPerformed(evt);
             }
         });
-        add(DepartmentCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 175, 145, 20));
+        add(DepartmentCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 180, 145, 20));
 
-        YearLevelCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Year Levels", "First Year", "Second Year", "Third Year", "Fourth Year" }));
+        YearLevelCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ALL", "First Year", "Second Year", "Third Year", "Fourth Year" }));
         YearLevelCB.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 YearLevelCBActionPerformed(evt);
             }
         });
-        add(YearLevelCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 175, 120, 20));
-
-        SemesterCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semesters", "1st Semester", "2nd Semester", "Any Semester" }));
-        SemesterCB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                SemesterCBActionPerformed(evt);
-            }
-        });
-        add(SemesterCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(545, 175, 110, 20));
+        add(YearLevelCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 180, 120, 20));
 
         Search.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
         Search.setForeground(new java.awt.Color(102, 102, 102));
@@ -464,6 +574,27 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
         SystemC1.setContentAreaFilled(false);
         add(SystemC1, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 472, 160, 38));
 
+        AdminName.setFont(new java.awt.Font("Product Sans", 1, 10)); // NOI18N
+        AdminName.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        add(AdminName, new org.netbeans.lib.awtextra.AbsoluteConstraints(755, 13, 200, 30));
+
+        AdminID.setFont(new java.awt.Font("Arial", 0, 8)); // NOI18N
+        AdminID.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        AdminID.setToolTipText("");
+        add(AdminID, new org.netbeans.lib.awtextra.AbsoluteConstraints(815, 13, 140, 50));
+
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        jLabel2.setText("Filter");
+        add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 150, -1, -1));
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
+        jLabel1.setText("by Departments:");
+        add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 165, -1, -1));
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
+        jLabel3.setText("by Year Level:");
+        add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 165, -1, -1));
+
         CCMBG.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/CCM.png"))); // NOI18N
         add(CCMBG, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 600));
     }// </editor-fold>//GEN-END:initComponents
@@ -479,19 +610,19 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
         if (Search.getText().trim().isEmpty()) {
             Search.setText(PLACEHOLDER_TEXT);
             Search.setForeground(java.awt.Color.GRAY);
+            filterAndReloadCourseData();
         }
     }//GEN-LAST:event_SearchFocusLost
 
     private void SearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SearchActionPerformed
- 
+        filterAndReloadCourseData();
     }//GEN-LAST:event_SearchActionPerformed
 
     private void DepartmentCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DepartmentCBActionPerformed
-        loadCourseData();
+        filterAndReloadCourseData();
     }//GEN-LAST:event_DepartmentCBActionPerformed
 
     private void AddMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_AddMouseClicked
-        JFrame parentFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
         if (MainTabbedPane.getSelectedIndex() == 0) {
             AddEditCourse dialog = new AddEditCourse(parentFrame, true, this);
             dialog.setLocationRelativeTo(this);
@@ -521,16 +652,14 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
             String yearLevel = CourseTable.getValueAt(selectedRow, 4).toString();
             String semester = CourseTable. getValueAt(selectedRow, 5).toString();
 
-            JFrame parentFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
             AddEditCourse dialog = new AddEditCourse(parentFrame, true, this, id, desc, 
                 units, dept, yearLevel, semester);
             dialog.setLocationRelativeTo(this);
             dialog.setVisible(true);
-        } else if (selectedTab == 1) { // Schedule Tab
+        } else if (selectedTab == 1) {
             int row = ScheduleTable.getSelectedRow();
             if (row < 0) { JOptionPane.showMessageDialog(this, "Select a schedule."); return; }
-            
-            // Get values from table (7 columns)
+
             String id = ScheduleTable.getValueAt(row, 0).toString();
             String block = ScheduleTable.getValueAt(row, 1).toString();
             String code = ScheduleTable.getValueAt(row, 2).toString();
@@ -566,11 +695,11 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
                     JOptionPane.showMessageDialog(this, "Failed to delete course.", "Error", JOptionPane.ERROR_MESSAGE);
                 }
             }
-       } else if (selectedTab == 1) { // Schedule Tab
+       } else if (selectedTab == 1) { 
             int row = ScheduleTable.getSelectedRow();
             if (row < 0) { JOptionPane.showMessageDialog(this, "Select a schedule."); return; }
             
-            String id = ScheduleTable.getValueAt(row, 0).toString(); // ID is Col 0
+            String id = ScheduleTable.getValueAt(row, 0).toString();
             int confirm = JOptionPane.showConfirmDialog(this, "Delete Schedule " + id + "?", "Confirm", JOptionPane.YES_NO_OPTION);
             
             if (confirm == JOptionPane.YES_OPTION) {
@@ -583,12 +712,8 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
     }//GEN-LAST:event_DeleteMouseClicked
 
     private void YearLevelCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_YearLevelCBActionPerformed
-        loadCourseData();
+        filterAndReloadCourseData();
     }//GEN-LAST:event_YearLevelCBActionPerformed
-
-    private void SemesterCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SemesterCBActionPerformed
-        loadCourseData();
-    }//GEN-LAST:event_SemesterCBActionPerformed
 
     private void SystemCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SystemCMouseClicked
         parentFrame.showPanel("SYSTEM_AND_ACCOUNT");
@@ -642,9 +767,22 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
         StudentC1.setVisible(false);
     }//GEN-LAST:event_StudentCMouseExited
 
+    private void MainTabbedPaneMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_MainTabbedPaneMouseClicked
+        filterAndReloadCourseData();
+    }//GEN-LAST:event_MainTabbedPaneMouseClicked
+
+    private void ScheduleScrollPaneMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_ScheduleScrollPaneMouseClicked
+        filterAndReloadCourseData();
+    }//GEN-LAST:event_ScheduleScrollPaneMouseClicked
+
+    private void CourseScrollPaneMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_CourseScrollPaneMouseClicked
+        filterAndReloadCourseData();
+    }//GEN-LAST:event_CourseScrollPaneMouseClicked
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel Add;
+    private javax.swing.JLabel AdminID;
+    private javax.swing.JLabel AdminName;
     private javax.swing.JLabel CCMBG;
     private javax.swing.JScrollPane CourseScrollPane;
     private javax.swing.JTable CourseTable;
@@ -660,11 +798,13 @@ public class CoursesCurriculumManagement extends javax.swing.JPanel {
     private javax.swing.JScrollPane ScheduleScrollPane;
     private javax.swing.JTable ScheduleTable;
     private javax.swing.JTextField Search;
-    private javax.swing.JComboBox<String> SemesterCB;
     private javax.swing.JButton StudentC;
     private javax.swing.JButton StudentC1;
     private javax.swing.JButton SystemC;
     private javax.swing.JButton SystemC1;
     private javax.swing.JComboBox<String> YearLevelCB;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
     // End of variables declaration//GEN-END:variables
 }

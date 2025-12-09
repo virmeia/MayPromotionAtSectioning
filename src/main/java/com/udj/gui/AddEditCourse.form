@@ -179,7 +179,7 @@
             <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
               <StringArray count="6">
                 <StringItem index="0" value="- Select Department -"/>
-                <StringItem index="1" value="All"/>
+                <StringItem index="1" value="General Education"/>
                 <StringItem index="2" value="Computer Studies"/>
                 <StringItem index="3" value="Chemistry"/>
                 <StringItem index="4" value="Engineering"/>

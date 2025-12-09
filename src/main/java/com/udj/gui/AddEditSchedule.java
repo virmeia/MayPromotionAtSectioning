@@ -1,6 +1,5 @@
 package com.udj.gui;
 
-import com.udj.gui.components.CustomComboBox;
 import com.udj.logic.ScheduleManager;
 import com.udj.logic.ScheduleUtils;
 import javax.swing.JOptionPane;
@@ -192,12 +191,17 @@ public class AddEditSchedule extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void SaveCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SaveCMouseClicked
-        String block = Block.getSelectedItem().toString();
-        String code = CourseCode.getSelectedItem().toString();
-        String day = Day.getSelectedItem().toString();
-        String start = TimeStart.getSelectedItem().toString();
-        String end = TimeEnd.getSelectedItem().toString();
-        String prof = Instructor.getSelectedItem().toString();
+        String block = (String) Block.getSelectedItem();
+        String code = (String) CourseCode.getSelectedItem();
+        String day = (String) Day.getSelectedItem();
+        String start = (String) TimeStart.getSelectedItem();
+        String end = (String) TimeEnd.getSelectedItem();
+        String prof = (String) Instructor.getSelectedItem();
+
+        if(block == null || code == null || day == null || start == null || end == null || prof == null) {
+             JOptionPane.showMessageDialog(this, "Please select all fields.", "Error", JOptionPane.WARNING_MESSAGE);
+             return;
+        }
 
         if (block.startsWith("-") || code.startsWith("-") || day.startsWith("-") || start.startsWith("-") || end.startsWith("-") || prof.startsWith("-")) {
             JOptionPane.showMessageDialog(this, "Please select all fields.", "Error", JOptionPane.WARNING_MESSAGE);

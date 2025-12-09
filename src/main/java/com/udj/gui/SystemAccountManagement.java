@@ -1,10 +1,5 @@
 package com.udj.gui;
 
-import com.udj.gui.components.CustomScrollBarUI;
-import com.udj.gui.components.PendingActionCellEditor;
-import com.udj.gui.components.PendingActionPanel;
-import com.udj.gui.components.SystemActionCellEditor;
-import com.udj.gui.components.SystemActionPanel;
 import com.udj.logic.AccountManager;
 import java.awt.Color;
 import java.awt.Component;
@@ -30,7 +25,7 @@ public class SystemAccountManagement extends javax.swing.JPanel {
     public SystemAccountManagement(AdminDB parentFrame) {
         this.parentFrame = parentFrame;
         initComponents();
-        
+        updateAdminInfo();
         styleTable();
         styleScrollBar();
         DashboardC1.setVisible(false);
@@ -72,7 +67,18 @@ public class SystemAccountManagement extends javax.swing.JPanel {
         });
     }
     
-   private void loadPendingData() {
+    private void updateAdminInfo() {
+        String name = parentFrame.getCurrentAdminName();
+        String id = parentFrame.getCurrentAdminID();
+        if (AdminName != null) {
+            AdminName.setText(name); 
+        }
+        if (AdminID != null) {
+            AdminID.setText(id);     
+        }
+    }
+    
+    private void loadPendingData() {
         DefaultTableModel model = (DefaultTableModel) PendingAccountTable.getModel();
         model.setRowCount(0);
         
@@ -101,7 +107,7 @@ public class SystemAccountManagement extends javax.swing.JPanel {
         
         for (String[] account : activeList) {
             String id = account[0];
-            String role = account[3].toUpperCase();
+            String role = account[2].toUpperCase();
 
             boolean match = query.isEmpty() || id.toLowerCase().contains(query);
 
@@ -111,7 +117,7 @@ public class SystemAccountManagement extends javax.swing.JPanel {
                     count, 
                     id,          
                     role,        
-                    "Manage"     
+                    ":"     
                 });
             }
         }
@@ -206,7 +212,6 @@ public class SystemAccountManagement extends javax.swing.JPanel {
         PendingScrollPane = new javax.swing.JScrollPane();
         PendingAccountTable = new javax.swing.JTable();
         Search = new javax.swing.JTextField();
-        AdminName = new javax.swing.JTextField();
         TotalActive = new javax.swing.JTextField();
         TotalPending = new javax.swing.JTextField();
         CreateAll = new javax.swing.JLabel();
@@ -216,6 +221,7 @@ public class SystemAccountManagement extends javax.swing.JPanel {
         DeleteAll = new javax.swing.JLabel();
         AdminProfile = new javax.swing.JLabel();
         AddAdminC = new javax.swing.JLabel();
+        SetSemester = new javax.swing.JLabel();
         AuditLogs = new javax.swing.JLabel();
         PALabel = new javax.swing.JLabel();
         AALabel = new javax.swing.JLabel();
@@ -228,6 +234,8 @@ public class SystemAccountManagement extends javax.swing.JPanel {
         DashboardC1 = new com.udj.gui.components.ButtonBG();
         SystemC1 = new com.udj.gui.components.ButtonBG();
         CoursesnCurriC1 = new com.udj.gui.components.ButtonBG();
+        AdminName = new javax.swing.JLabel();
+        AdminID = new javax.swing.JLabel();
         SystemAccountBG = new com.udj.gui.components.ButtonLabelBG();
 
         setOpaque(false);
@@ -331,22 +339,6 @@ public class SystemAccountManagement extends javax.swing.JPanel {
         add(Search, new org.netbeans.lib.awtextra.AbsoluteConstraints(808, 225, 130, 16));
         Search.setOpaque(false);
 
-        AdminName.setFont(new java.awt.Font("Product Sans", 1, 12)); // NOI18N
-        AdminName.setForeground(new java.awt.Color(46, 20, 72));
-        AdminName.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
-        AdminName.setAutoscrolls(false);
-        AdminName.setBorder(null);
-        AdminName.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
-        AdminName.setFocusable(false);
-        AdminName.setOpaque(true);
-        AdminName.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                AdminNameActionPerformed(evt);
-            }
-        });
-        add(AdminName, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 21, 210, 20));
-        AdminName.setOpaque(false);
-
         TotalActive.setFont(new java.awt.Font("Product Sans", 1, 12)); // NOI18N
         TotalActive.setForeground(new java.awt.Color(46, 20, 72));
         TotalActive.setAutoscrolls(false);
@@ -420,6 +412,14 @@ public class SystemAccountManagement extends javax.swing.JPanel {
             }
         });
         add(AddAdminC, new org.netbeans.lib.awtextra.AbsoluteConstraints(880, 170, 70, 22));
+
+        SetSemester.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        SetSemester.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                SetSemesterMouseClicked(evt);
+            }
+        });
+        add(SetSemester, new org.netbeans.lib.awtextra.AbsoluteConstraints(273, 170, 80, 22));
 
         AuditLogs.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         AuditLogs.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -529,6 +529,15 @@ public class SystemAccountManagement extends javax.swing.JPanel {
         CoursesnCurriC1.setContentAreaFilled(false);
         add(CoursesnCurriC1, new org.netbeans.lib.awtextra.AbsoluteConstraints(68, 409, 160, 40));
 
+        AdminName.setFont(new java.awt.Font("Product Sans", 1, 10)); // NOI18N
+        AdminName.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        add(AdminName, new org.netbeans.lib.awtextra.AbsoluteConstraints(755, 13, 200, 30));
+
+        AdminID.setFont(new java.awt.Font("Arial", 0, 8)); // NOI18N
+        AdminID.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        AdminID.setToolTipText("");
+        add(AdminID, new org.netbeans.lib.awtextra.AbsoluteConstraints(815, 13, 140, 50));
+
         SystemAccountBG.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/SAMBG.png"))); // NOI18N
         add(SystemAccountBG, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 600));
     }// </editor-fold>//GEN-END:initComponents
@@ -569,7 +578,7 @@ public class SystemAccountManagement extends javax.swing.JPanel {
             return;
         }
 
-        com.udj.gui.components.DeleteAll dialog = new com.udj.gui.components.DeleteAll(parentFrame, true);
+        com.udj.gui.DeleteAll dialog = new com.udj.gui.DeleteAll(parentFrame, true);
         dialog.setVisible(true);
 
         if (dialog.isConfirmed()) {
@@ -580,7 +589,7 @@ public class SystemAccountManagement extends javax.swing.JPanel {
                 
                 for (String[] account : activeList) {
                     String id = account[0];
-                    String role = account[3].toUpperCase(); 
+                    String role = account[2].toUpperCase(); 
 
                     if (role.equals("ADMIN")) {
                         continue; 
@@ -636,7 +645,7 @@ public class SystemAccountManagement extends javax.swing.JPanel {
             return;
         }
 
-        com.udj.gui.components.CreateAll dialog = new com.udj.gui.components.CreateAll(parentFrame, true);
+        com.udj.gui.CreateAll dialog = new com.udj.gui.CreateAll(parentFrame, true);
         dialog.setVisible(true); 
 
         if (dialog.isConfirmed()) {
@@ -664,12 +673,14 @@ public class SystemAccountManagement extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_CreateAllMouseClicked
 
-    private void AdminNameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AdminNameActionPerformed
-      
-    }//GEN-LAST:event_AdminNameActionPerformed
-
     private void AdminProfileMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_AdminProfileMouseClicked
-       
+        String adminID = parentFrame.getCurrentAdminID(); 
+        
+        java.awt.EventQueue.invokeLater(() -> {
+            ViewAdminProfile dialog = new ViewAdminProfile(parentFrame, true, adminID);
+            dialog.setLocationRelativeTo(parentFrame);
+            dialog.setVisible(true);
+        });
     }//GEN-LAST:event_AdminProfileMouseClicked
 
     private void DashboardCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_DashboardCMouseClicked
@@ -724,13 +735,18 @@ public class SystemAccountManagement extends javax.swing.JPanel {
         CoursesnCurriC1.setVisible(false);
     }//GEN-LAST:event_CoursesnCurriCMouseExited
 
+    private void SetSemesterMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SetSemesterMouseClicked
+        javax.swing.JFrame parent = (javax.swing.JFrame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        new SetSemester(parent, true).setVisible(true);
+    }//GEN-LAST:event_SetSemesterMouseClicked
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel AALabel;
     private javax.swing.JTable ActiveAccountTable;
     private javax.swing.JScrollPane ActiveScrollPane;
     private javax.swing.JLabel AddAdminC;
-    private javax.swing.JTextField AdminName;
+    private javax.swing.JLabel AdminID;
+    private javax.swing.JLabel AdminName;
     private javax.swing.JLabel AdminProfile;
     private javax.swing.JLabel AuditLogs;
     private javax.swing.JButton CoursesnCurriC;
@@ -745,6 +761,7 @@ public class SystemAccountManagement extends javax.swing.JPanel {
     private javax.swing.JTable PendingAccountTable;
     private javax.swing.JScrollPane PendingScrollPane;
     private javax.swing.JTextField Search;
+    private javax.swing.JLabel SetSemester;
     private javax.swing.JLabel SortStudents;
     private javax.swing.JLabel SortTeachers;
     private javax.swing.JButton StudentC;

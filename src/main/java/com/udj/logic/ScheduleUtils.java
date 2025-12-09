@@ -8,8 +8,8 @@ import javax.swing.JComboBox;
 public class ScheduleUtils {
     
     private static final String STUDENT_FILE = "src/main/resources/data/StudentsData.txt";
-    private static final String COURSE_FILE = "src/main/resources/data/Courses.txt";
     private static final String FACULTY_FILE = "src/main/resources/data/FacultysData.txt";
+    private static final String COURSE_FILE = "src/main/resources/data/Courses.txt";
 
     public static final String[] DAYS = { "- Select Day -", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
     
@@ -105,41 +105,35 @@ public class ScheduleUtils {
         return ""; 
     }
 
-    private static String getDeptFromPrefix(String prefix) {
-        return switch (prefix.toUpperCase()) {
-            case "BSCS", "BSIT" -> "Computer Studies";
-            case "BSCE", "BSEE", "BSME" -> "Engineering";
-            case "BSCHEM" -> "Chemistry";
-            case "BSHM", "BSBA" -> "Management";
-            default -> "ALL";
-        };
-    }
-
-    private static String getYearFromSuffix(String suffix) {
-        return switch (suffix) {
-            case "1" -> "First Year";
-            case "2" -> "Second Year";
-            case "3" -> "Third Year";
-            case "4" -> "Fourth Year";
-            default -> "All";
-        };
-    }
-    
     public static void filterCoursesByBlock(JComboBox<String> cbCourse, String blockName) {
         cbCourse.removeAllItems();
         cbCourse.addItem("- Select Course -");
 
-        if (blockName == null || blockName.startsWith("-")) return; 
+        if (blockName == null || blockName.trim().isEmpty() || blockName.startsWith("-")) return; 
 
         String targetDept = "ALL";
         String targetYear = "All";
+        
+        String upperBlock = blockName.toUpperCase();
 
-        if (blockName.contains("-")) {
-            String[] parts = blockName.split("-");
-            if (parts.length >= 2) {
-                targetDept = getDeptFromPrefix(parts[0]); 
-                targetYear = getYearFromSuffix(parts[parts.length-1]); 
-            }
+        if (upperBlock.contains("BSCS") || upperBlock.contains("BSIT") || upperBlock.contains("BSIS")) {
+            targetDept = "Computer Studies";
+        } else if (upperBlock.contains("BSCE") || upperBlock.contains("BSEE") || upperBlock.contains("BSME")) {
+            targetDept = "Engineering";
+        } else if (upperBlock.contains("BSES") || upperBlock.contains("BASLT") || upperBlock.contains("BSCHEM")) {
+            targetDept = "Chemistry";
+        } else if (upperBlock.contains("BSHM") || upperBlock.contains("BSENTREP") || upperBlock.contains("BSBA")) {
+            targetDept = "Management";
+        }
+
+        if (upperBlock.contains("1")) {
+            targetYear = "First Year";
+        } else if (upperBlock.contains("2")) {
+            targetYear = "Second Year";
+        } else if (upperBlock.contains("3")) {
+            targetYear = "Third Year";
+        } else if (upperBlock.contains("4")) {
+            targetYear = "Fourth Year";
         }
 
         List<String[]> courses = CourseManager.getAllCourses(); 
@@ -150,7 +144,7 @@ public class ScheduleUtils {
             String cDept = c[3];
             String cYear = c[4];
 
-            boolean isDeptMatch = cDept.equalsIgnoreCase(targetDept) || cDept.equalsIgnoreCase("ALL");
+            boolean isDeptMatch = cDept.equalsIgnoreCase(targetDept) || cDept.equalsIgnoreCase("General Education");
             boolean isYearMatch = cYear.equalsIgnoreCase(targetYear) || cYear.equalsIgnoreCase("ALL");
 
             if (isDeptMatch && isYearMatch) {

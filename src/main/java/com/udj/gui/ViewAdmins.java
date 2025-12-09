@@ -1,6 +1,5 @@
 package com.udj.gui;
 
-import com.udj.gui.components.CustomScrollBarUI;
 import com.udj.logic.AdminManager;
 import java.awt.Color;
 import java.awt.Dimension;

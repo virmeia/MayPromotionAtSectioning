@@ -8,10 +8,14 @@ public class TeacherDB extends javax.swing.JFrame {
     private final JPanel contentPanel;
     private final CardLayout cardLayout;
     private String currentMenu = "";
+    private String teacherID;
+    private String teacherName; 
 
-    public TeacherDB() {
+    public TeacherDB(String teacherID) {
+       this.teacherID = teacherID;
+       loadUserProfile();
        initComponents();
-
+       
        cardLayout = new CardLayout();
        contentPanel = new JPanel(cardLayout);
        
@@ -33,6 +37,23 @@ public class TeacherDB extends javax.swing.JFrame {
     public void showPanel(String name) {
         cardLayout.show(contentPanel, name);
     }
+    
+    public String getCurrentTeacherID() {
+        return this.teacherID;
+    }
+    
+    public String getCurrentTeacherName() {
+        return this.teacherName;
+    }
+    
+    public void loadUserProfile() {
+        String[] teacherData = com.udj.logic.FacultyManager.getFaculty(teacherID);
+        
+        if (teacherData != null) {
+            String fullName = teacherData[1];
+            this.teacherName = fullName;
+        }
+    }
       
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -44,14 +65,15 @@ public class TeacherDB extends javax.swing.JFrame {
         GradeC = new javax.swing.JButton();
         SchedC = new javax.swing.JButton();
         ViewC = new javax.swing.JButton();
-        EvalC1 = new javax.swing.JButton();
-        BackC1 = new javax.swing.JButton();
-        GradeC1 = new javax.swing.JButton();
-        SchedC1 = new javax.swing.JButton();
-        ViewC1 = new javax.swing.JButton();
+        EvalC1 = new com.udj.gui.components.ButtonBG();
+        BackC1 = new com.udj.gui.components.ButtonBG();
+        GradeC1 = new com.udj.gui.components.ButtonBG();
+        SchedC1 = new com.udj.gui.components.ButtonBG();
+        ViewC1 = new com.udj.gui.components.ButtonBG();
         TMSlabel = new com.udj.gui.components.ButtonLabelBG();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
+        setResizable(false);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         BGPanel.setOpaque(false);
@@ -73,11 +95,6 @@ public class TeacherDB extends javax.swing.JFrame {
                 BackCMouseExited(evt);
             }
         });
-        BackC.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                BackCActionPerformed(evt);
-            }
-        });
         BGPanel.add(BackC, new org.netbeans.lib.awtextra.AbsoluteConstraints(938, 11, 37, 37));
 
         EvalC.setBorder(null);
@@ -94,11 +111,6 @@ public class TeacherDB extends javax.swing.JFrame {
             }
             public void mouseExited(java.awt.event.MouseEvent evt) {
                 EvalCMouseExited(evt);
-            }
-        });
-        EvalC.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                EvalCActionPerformed(evt);
             }
         });
         BGPanel.add(EvalC, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 450, 180, 90));
@@ -118,11 +130,6 @@ public class TeacherDB extends javax.swing.JFrame {
                 GradeCMouseExited(evt);
             }
         });
-        GradeC.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                GradeCActionPerformed(evt);
-            }
-        });
         BGPanel.add(GradeC, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 460, 170, 80));
 
         SchedC.setBorderPainted(false);
@@ -138,11 +145,6 @@ public class TeacherDB extends javax.swing.JFrame {
             }
             public void mouseExited(java.awt.event.MouseEvent evt) {
                 SchedCMouseExited(evt);
-            }
-        });
-        SchedC.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                SchedCActionPerformed(evt);
             }
         });
         BGPanel.add(SchedC, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 450, 180, 90));
@@ -162,11 +164,6 @@ public class TeacherDB extends javax.swing.JFrame {
                 ViewCMouseExited(evt);
             }
         });
-        ViewC.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                ViewCActionPerformed(evt);
-            }
-        });
         BGPanel.add(ViewC, new org.netbeans.lib.awtextra.AbsoluteConstraints(760, 450, 180, 90));
 
         EvalC1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/StatButt.png"))); // NOI18N
@@ -177,11 +174,6 @@ public class TeacherDB extends javax.swing.JFrame {
         BackC1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/BackButton.png"))); // NOI18N
         BackC1.setBorderPainted(false);
         BackC1.setContentAreaFilled(false);
-        BackC1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                BackC1ActionPerformed(evt);
-            }
-        });
         BGPanel.add(BackC1, new org.netbeans.lib.awtextra.AbsoluteConstraints(926, 11, 60, 40));
 
         GradeC1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/StudButt.png"))); // NOI18N
@@ -208,20 +200,12 @@ public class TeacherDB extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
   
-    private void GradeCActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_GradeCActionPerformed
-
-    }//GEN-LAST:event_GradeCActionPerformed
-
     private void GradeCMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_GradeCMouseExited
-        if (!currentMenu.equals("GRADES")) {
-            GradeC1.setVisible(false);
-        }
+        GradeC1.setVisible(false);
     }//GEN-LAST:event_GradeCMouseExited
 
     private void GradeCMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_GradeCMouseEntered
         GradeC1.setVisible(true);
-        GradeC1.repaint();
-        BGPanel.repaint();
     }//GEN-LAST:event_GradeCMouseEntered
 
     private void GradeCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_GradeCMouseClicked
@@ -229,27 +213,19 @@ public class TeacherDB extends javax.swing.JFrame {
         contentPanel.setVisible(true);
         cardLayout.show(contentPanel, "GRADES");
         GradeC1.setVisible(true);
+        GradeC.setVisible(false);
         EvalC1.setVisible(false);
         SchedC1.setVisible(false);
         ViewC1.setVisible(false);
         TMSlabel.setVisible(false);
-        BGPanel.repaint();
     }//GEN-LAST:event_GradeCMouseClicked
 
-    private void SchedCActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SchedCActionPerformed
-
-    }//GEN-LAST:event_SchedCActionPerformed
-
     private void SchedCMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SchedCMouseExited
-        if (!currentMenu.equals("SCHEDULE")) {
-            SchedC1.setVisible(false);
-        }
+        SchedC1.setVisible(false);
     }//GEN-LAST:event_SchedCMouseExited
 
     private void SchedCMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SchedCMouseEntered
         SchedC1.setVisible(true);
-        SchedC1.repaint();
-        BGPanel.repaint();
     }//GEN-LAST:event_SchedCMouseEntered
 
     private void SchedCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SchedCMouseClicked
@@ -257,68 +233,56 @@ public class TeacherDB extends javax.swing.JFrame {
         contentPanel.setVisible(true);
         cardLayout.show(contentPanel, "SCHEDULE");
         SchedC1.setVisible(true);
+        SchedC.setVisible(false);
         EvalC1.setVisible(false);
         GradeC1.setVisible(false);
         ViewC1.setVisible(false);
         TMSlabel.setVisible(false);
-        BGPanel.repaint();
     }//GEN-LAST:event_SchedCMouseClicked
 
-    private void EvalCActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_EvalCActionPerformed
-
-    }//GEN-LAST:event_EvalCActionPerformed
-
     private void EvalCMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_EvalCMouseExited
-        if (!currentMenu.equals("STATUS")) {
-            EvalC1.setVisible(false);
-        }
+        EvalC1.setVisible(false);
+
     }//GEN-LAST:event_EvalCMouseExited
 
     private void EvalCMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_EvalCMouseEntered
         EvalC1.setVisible(true);
-        EvalC1.repaint();
-        BGPanel.repaint();
     }//GEN-LAST:event_EvalCMouseEntered
 
     private void EvalCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_EvalCMouseClicked
         currentMenu = "STATUS"; 
-        contentPanel.setVisible(true);
+        contentPanel.setVisible(true); 
+        StatusEvaluationPanel statusPanel = (StatusEvaluationPanel) contentPanel.getComponent(2);
+        statusPanel.setTeacherID(this.teacherID);
         cardLayout.show(contentPanel, "STATUS");
         EvalC1.setVisible(true);
+        EvalC.setVisible(false);
         SchedC1.setVisible(false);
         GradeC1.setVisible(false);
         ViewC1.setVisible(false);
         TMSlabel.setVisible(false);
-        BGPanel.repaint();
     }//GEN-LAST:event_EvalCMouseClicked
 
     private void ViewCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_ViewCMouseClicked
         currentMenu = "VIEW"; 
         contentPanel.setVisible(true);
+        ViewStudentsPanel viewPanel = (ViewStudentsPanel) contentPanel.getComponent(1);
         cardLayout.show(contentPanel, "VIEW");
         ViewC1.setVisible(true);
+        ViewC.setVisible(false);
         EvalC1.setVisible(false);
         SchedC1.setVisible(false);
         GradeC1.setVisible(false);
-        TMSlabel.setVisible(false);
-        BGPanel.repaint();  
+        TMSlabel.setVisible(false); 
     }//GEN-LAST:event_ViewCMouseClicked
 
     private void ViewCMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_ViewCMouseEntered
         ViewC1.setVisible(true);
-        ViewC1.repaint();
-        BGPanel.repaint();
     }//GEN-LAST:event_ViewCMouseEntered
 
     private void ViewCMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_ViewCMouseExited
-        if (!currentMenu.equals("VIEW")) {
-            ViewC1.setVisible(false);
-        }
+        ViewC1.setVisible(false);
     }//GEN-LAST:event_ViewCMouseExited
-
-    private void ViewCActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ViewCActionPerformed
-        
-    }//GEN-LAST:event_ViewCActionPerformed
 
     private void BackCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_BackCMouseClicked
         TeacherMainScreen teacherProfile = new TeacherMainScreen();
@@ -336,14 +300,6 @@ public class TeacherDB extends javax.swing.JFrame {
         BackC1.setVisible(false);
         BGPanel.repaint();
     }//GEN-LAST:event_BackCMouseExited
-
-    private void BackCActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BackCActionPerformed
-        
-    }//GEN-LAST:event_BackCActionPerformed
-
-    private void BackC1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BackC1ActionPerformed
-     
-    }//GEN-LAST:event_BackC1ActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel BGPanel;

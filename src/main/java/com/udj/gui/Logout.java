@@ -1,24 +1,26 @@
 package com.udj.gui;
 
-public class Logout extends javax.swing.JFrame {
+public class Logout extends javax.swing.JDialog { 
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Logout.class.getName());
     
-    private javax.swing.JFrame parentFrame; 
+    // CHANGE: Type can be just java.awt.Frame or Window
+    private java.awt.Frame parentFrame; 
     private boolean confirmedYes = false;
     
-    public Logout(javax.swing.JFrame parent) { 
+    // CHANGE: Constructor parameter
+    public Logout(java.awt.Frame parent) { 
+        super(parent, true); // TRUE means MODAL (Blocks windows behind it)
         this.parentFrame = parent;
+        
         initComponents();
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(parent);
-        setAlwaysOnTop(true); 
+        
+        // REMOVED: setAlwaysOnTop(true); (Not needed for modal dialogs)
+        
         YesC1.setVisible(false);
         NoC1.setVisible(false);
-        
-        if (parentFrame != null) {
-            parentFrame.setEnabled(false);
-        }
     }
 
     @SuppressWarnings("unchecked")
@@ -28,16 +30,17 @@ public class Logout extends javax.swing.JFrame {
         BGPanel = new javax.swing.JPanel();
         YesC = new javax.swing.JButton();
         NoC = new javax.swing.JButton();
-        NoC1 = new javax.swing.JButton();
-        YesC1 = new javax.swing.JButton();
-        BGLabel = new javax.swing.JLabel();
+        NoC1 = new com.udj.gui.components.ButtonBG();
+        YesC1 = new com.udj.gui.components.ButtonBG();
+        BGLabel = new com.udj.gui.components.ButtonLabelBG();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
 
         BGPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         YesC.setBorderPainted(false);
         YesC.setContentAreaFilled(false);
+        YesC.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         YesC.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 YesCMouseClicked(evt);
@@ -49,10 +52,11 @@ public class Logout extends javax.swing.JFrame {
                 YesCMouseExited(evt);
             }
         });
-        BGPanel.add(YesC, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 130, 70, 30));
+        BGPanel.add(YesC, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 135, 60, 20));
 
         NoC.setBorderPainted(false);
         NoC.setContentAreaFilled(false);
+        NoC.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         NoC.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 NoCMouseClicked(evt);
@@ -64,7 +68,7 @@ public class Logout extends javax.swing.JFrame {
                 NoCMouseExited(evt);
             }
         });
-        BGPanel.add(NoC, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 130, 70, 30));
+        BGPanel.add(NoC, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 135, 60, 20));
 
         NoC1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/NoC1.png"))); // NOI18N
         NoC1.setBorderPainted(false);
@@ -94,7 +98,9 @@ public class Logout extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void NoCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_NoCMouseClicked
-        confirmedYes = false;
+        if (parentFrame != null) {
+            parentFrame.setEnabled(true); 
+        }
         this.dispose();
     }//GEN-LAST:event_NoCMouseClicked
 
@@ -107,24 +113,13 @@ public class Logout extends javax.swing.JFrame {
     }//GEN-LAST:event_NoCMouseExited
 
     private void YesCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_YesCMouseClicked
-        confirmedYes = true; // User clicked YES
-        this.dispose();
-        new com.udj.gui.MainScreen().setVisible(true); 
+     
+            parentFrame.dispose(); 
+        
+        this.dispose(); 
+        new com.udj.gui.MainScreen().setVisible(true);
     }//GEN-LAST:event_YesCMouseClicked
-
-    @Override
-    public void dispose() {
-        if (parentFrame != null && parentFrame.isDisplayable()) {
-            if (confirmedYes) {
-                parentFrame.dispose();
-            } else {
-                parentFrame.setEnabled(true);
-                parentFrame.toFront();
-            }
-        }
-        super.dispose();
-    }
-    
+  
     private void YesCMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_YesCMouseEntered
         YesC1.setVisible(true);
     }//GEN-LAST:event_YesCMouseEntered
@@ -133,7 +128,6 @@ public class Logout extends javax.swing.JFrame {
         YesC1.setVisible(false);
     }//GEN-LAST:event_YesCMouseExited
 
-    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel BGLabel;
     private javax.swing.JPanel BGPanel;

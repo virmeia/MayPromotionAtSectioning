@@ -46,11 +46,6 @@ public class AddAdmin extends javax.swing.JDialog {
         Name.setAutoscrolls(false);
         Name.setBorder(null);
         Name.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        Name.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                NameActionPerformed(evt);
-            }
-        });
         BGPanel.add(Name, new org.netbeans.lib.awtextra.AbsoluteConstraints(198, 83, 280, 20));
         Name.setOpaque(false);
 
@@ -58,11 +53,6 @@ public class AddAdmin extends javax.swing.JDialog {
         AdminID.setAutoscrolls(false);
         AdminID.setBorder(null);
         AdminID.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        AdminID.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                AdminIDActionPerformed(evt);
-            }
-        });
         BGPanel.add(AdminID, new org.netbeans.lib.awtextra.AbsoluteConstraints(198, 110, 280, 20));
         AdminID.setOpaque(false);
 
@@ -70,11 +60,6 @@ public class AddAdmin extends javax.swing.JDialog {
         Email.setAutoscrolls(false);
         Email.setBorder(null);
         Email.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        Email.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                EmailActionPerformed(evt);
-            }
-        });
         BGPanel.add(Email, new org.netbeans.lib.awtextra.AbsoluteConstraints(198, 137, 280, 20));
         Email.setOpaque(false);
 
@@ -82,21 +67,11 @@ public class AddAdmin extends javax.swing.JDialog {
         Contact.setAutoscrolls(false);
         Contact.setBorder(null);
         Contact.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        Contact.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                ContactActionPerformed(evt);
-            }
-        });
         BGPanel.add(Contact, new org.netbeans.lib.awtextra.AbsoluteConstraints(198, 164, 280, 20));
         Contact.setOpaque(false);
 
         Password.setFont(new java.awt.Font("Arial Black", 1, 12)); // NOI18N
         Password.setBorder(null);
-        Password.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                PasswordActionPerformed(evt);
-            }
-        });
         BGPanel.add(Password, new org.netbeans.lib.awtextra.AbsoluteConstraints(198, 192, 280, 20));
 
         ConfirmPassword.setFont(new java.awt.Font("Arial Black", 1, 12)); // NOI18N
@@ -163,10 +138,6 @@ public class AddAdmin extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void NameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_NameActionPerformed
-        
-    }//GEN-LAST:event_NameActionPerformed
-
     private void SaveCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SaveCMouseClicked
         String name = Name.getText().trim();
         String id = AdminID.getText().trim();
@@ -184,11 +155,11 @@ public class AddAdmin extends javax.swing.JDialog {
             return;
         }
 
-        com.udj.gui.components.CreateAdminConfirm confirmDialog = new com.udj.gui.components.CreateAdminConfirm((java.awt.Frame)null, true);
+        com.udj.gui.CreateAdminConfirm confirmDialog = new com.udj.gui.CreateAdminConfirm((java.awt.Frame)null, true);
         confirmDialog.setVisible(true);
         if (!confirmDialog.isConfirmed()) return;
         
-        com.udj.gui.components.EnterSecurityKey keyDialog = new com.udj.gui.components.EnterSecurityKey(this, true);
+        com.udj.gui.EnterSecurityKey keyDialog = new com.udj.gui.EnterSecurityKey(this, true);
         keyDialog.setVisible(true); 
         if (!keyDialog.isConfirmed()) return;
 
@@ -243,22 +214,6 @@ public class AddAdmin extends javax.swing.JDialog {
     private void BackMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_BackMouseExited
         BackB.setVisible(false);
     }//GEN-LAST:event_BackMouseExited
-
-    private void AdminIDActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AdminIDActionPerformed
-      
-    }//GEN-LAST:event_AdminIDActionPerformed
-
-    private void EmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_EmailActionPerformed
-       
-    }//GEN-LAST:event_EmailActionPerformed
-
-    private void ContactActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ContactActionPerformed
-     
-    }//GEN-LAST:event_ContactActionPerformed
-
-    private void PasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PasswordActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_PasswordActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel AddStudent;

@@ -1,14 +1,17 @@
 package com.udj.gui;
 
-import com.udj.gui.components.CustomScrollBarUI;
 import com.udj.logic.FacultyManager;
+import com.udj.logic.ScheduleManager; 
+import com.udj.logic.ScheduleUtils;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollBar;
 import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
 
 public class ViewFaculty extends javax.swing.JDialog {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ViewFaculty.class.getName());
@@ -16,6 +19,9 @@ public class ViewFaculty extends javax.swing.JDialog {
     public ViewFaculty(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        DefaultTableModel model = (DefaultTableModel) ViewFacultyTable.getModel();
+        model.setRowCount(0);
         styleTable();
         styleScrollBar();
         disableEditing();
@@ -23,7 +29,7 @@ public class ViewFaculty extends javax.swing.JDialog {
         ViewFacultyScrollPane.getViewport().setOpaque(true);
         ViewFacultyScrollPane.getViewport().setBackground(Color.decode("#F4E8FA")); 
         ViewFacultyScrollPane.setBorder(BorderFactory.createEmptyBorder());
-        Back1.setVisible(false);
+        BackB.setVisible(false);
     }
     
     private void disableEditing() {
@@ -35,32 +41,54 @@ public class ViewFaculty extends javax.swing.JDialog {
             field.setOpaque(false);                    
             field.setBorder(null);                     
             field.setFont(new Font("Arial", Font.BOLD, 12)); 
-            field.setForeground(new Color(0x2E1448));    // UNIFORM COLOR (Dark Purple)
-            field.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR)); // Standard pointer
+            field.setForeground(new Color(0x2E1448));   
+            field.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR)); 
         }
     }
     
-    public void loadFacultyDetails(String id) {
+   public void loadFacultyDetails(String id) {
         String[] data = FacultyManager.getFaculty(id);
         
-        if (data != null) {
-            // 0:ID, 1:Name, 2:Prog, 3:Dept, 4:Col, 5:Year, 6:Stat, 7:Email, 8:City
-            
+        if (data != null) { 
             FacultyID.setText(data[0]);
-            Name.setText(data[1]);
+            String facultyName = data[1]; 
+            Name.setText(facultyName);
             Department.setText(data[2]);
             EmploymentType.setText(data[3]);
             College.setText(data[4]);
             Email.setText(data[5]);
-            City.setText(data[6]);
-           
-               
+            City.setText(data[6]);              
+            
+            loadFacultySchedule(facultyName);
+            
         } else {
             JOptionPane.showMessageDialog(this, "Faculty not found.");
             this.dispose();
         }
     }
-    
+   
+    private void loadFacultySchedule(String teacherName) {
+        DefaultTableModel model = (DefaultTableModel) ViewFacultyTable.getModel();
+        model.setRowCount(0); 
+      
+        List<String[]> allSchedules = ScheduleManager.getAllSchedules();
+        
+        for (String[] row : allSchedules) {
+            String instructor = row[6];
+
+            if (instructor.equalsIgnoreCase(teacherName)) {
+                
+                String block = row[1];
+                String code = row[2];
+                String day = row[3];
+                String time = row[4] + " - " + row[5]; 
+      
+                String courseName = ScheduleUtils.getCourseDescription(code);
+               
+                model.addRow(new Object[]{block, code, courseName, day, time});
+            }
+        }
+    }
     
     private void styleScrollBar() {
         JScrollBar verticalBar = ViewFacultyScrollPane.getVerticalScrollBar();
@@ -77,6 +105,7 @@ public class ViewFaculty extends javax.swing.JDialog {
         ViewFacultyTable.getTableHeader().setBackground(Color.decode("#8f6da0")); 
         ViewFacultyTable.getTableHeader().setForeground(Color.WHITE);
         ViewFacultyTable.getTableHeader().setFont(new java.awt.Font("Arial", Font.BOLD, 14));
+        ViewFacultyTable.getTableHeader().setReorderingAllowed(false);
         ViewFacultyTable.getTableHeader().setPreferredSize(new java.awt.Dimension(0, 30));
         ViewFacultyTable.setBackground(Color.decode("#F4E8FA"));
         ViewFacultyTable.setForeground(Color.decode("#2E1448"));
@@ -88,7 +117,7 @@ public class ViewFaculty extends javax.swing.JDialog {
         ViewFacultyTable.setIntercellSpacing(new java.awt.Dimension(5, 1));
         javax.swing.table.DefaultTableCellRenderer center = new javax.swing.table.DefaultTableCellRenderer();
         center.setHorizontalAlignment(javax.swing.JLabel.CENTER);
-        ViewFacultyTable.setDefaultRenderer(Object.class, center);
+        ViewFacultyTable.setDefaultRenderer(Object.class, center);       
     }
     
     @SuppressWarnings("unchecked")
@@ -105,57 +134,105 @@ public class ViewFaculty extends javax.swing.JDialog {
         College = new javax.swing.JTextField();
         Email = new javax.swing.JTextField();
         City = new javax.swing.JTextField();
-        Back = new javax.swing.JButton();
-        Back1 = new javax.swing.JButton();
-        ViewFacultyBG = new javax.swing.JLabel();
+        FInfoL = new javax.swing.JLabel();
+        FInfoL1 = new javax.swing.JLabel();
+        Back = new javax.swing.JLabel();
+        BackB = new com.udj.gui.components.ButtonLabelBG();
+        ViewStudentL = new javax.swing.JLabel();
+        ViewFacultyBG = new com.udj.gui.components.ButtonLabelBG();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         ViewFacultyTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
+
             },
             new String [] {
-                "Course Code", "Course Name", "Program", "Units", "Schedule"
+                "Block", "Course Code", "Course Name", "Day", "Time"
             }
-        ));
-        ViewFacultyScrollPane.setViewportView(ViewFacultyTable);
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
 
-        getContentPane().add(ViewFacultyScrollPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(51, 340, 900, 222));
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        ViewFacultyTable.setGridColor(new java.awt.Color(143, 109, 160));
+        ViewFacultyTable.setOpaque(false);
+        ViewFacultyTable.setRowHeight(30);
+        ViewFacultyScrollPane.setViewportView(ViewFacultyTable);
+        if (ViewFacultyTable.getColumnModel().getColumnCount() > 0) {
+            ViewFacultyTable.getColumnModel().getColumn(0).setMinWidth(150);
+            ViewFacultyTable.getColumnModel().getColumn(0).setPreferredWidth(150);
+            ViewFacultyTable.getColumnModel().getColumn(0).setMaxWidth(150);
+            ViewFacultyTable.getColumnModel().getColumn(1).setMinWidth(150);
+            ViewFacultyTable.getColumnModel().getColumn(1).setPreferredWidth(150);
+            ViewFacultyTable.getColumnModel().getColumn(1).setMaxWidth(150);
+            ViewFacultyTable.getColumnModel().getColumn(2).setResizable(false);
+            ViewFacultyTable.getColumnModel().getColumn(3).setMinWidth(150);
+            ViewFacultyTable.getColumnModel().getColumn(3).setPreferredWidth(150);
+            ViewFacultyTable.getColumnModel().getColumn(3).setMaxWidth(150);
+            ViewFacultyTable.getColumnModel().getColumn(4).setMinWidth(150);
+            ViewFacultyTable.getColumnModel().getColumn(4).setPreferredWidth(150);
+            ViewFacultyTable.getColumnModel().getColumn(4).setMaxWidth(150);
+        }
+
+        getContentPane().add(ViewFacultyScrollPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(51, 313, 900, 250));
 
         BGPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         Name.setBorder(null);
-        Name.addActionListener(this::NameActionPerformed);
+        Name.setFocusable(false);
+        Name.setRequestFocusEnabled(false);
         BGPanel.add(Name, new org.netbeans.lib.awtextra.AbsoluteConstraints(187, 138, 284, 17));
 
         FacultyID.setBorder(null);
-        FacultyID.addActionListener(this::FacultyIDActionPerformed);
+        FacultyID.setFocusable(false);
+        FacultyID.setRequestFocusEnabled(false);
         BGPanel.add(FacultyID, new org.netbeans.lib.awtextra.AbsoluteConstraints(187, 163, 284, 17));
 
         Department.setBorder(null);
+        Department.setFocusable(false);
+        Department.setRequestFocusEnabled(false);
         BGPanel.add(Department, new org.netbeans.lib.awtextra.AbsoluteConstraints(188, 189, 284, 17));
 
         EmploymentType.setBorder(null);
-        BGPanel.add(EmploymentType, new org.netbeans.lib.awtextra.AbsoluteConstraints(188, 215, 284, 17));
+        EmploymentType.setFocusable(false);
+        EmploymentType.setRequestFocusEnabled(false);
+        BGPanel.add(EmploymentType, new org.netbeans.lib.awtextra.AbsoluteConstraints(638, 189, 284, 17));
 
         College.setBorder(null);
-        BGPanel.add(College, new org.netbeans.lib.awtextra.AbsoluteConstraints(638, 137, 284, 17));
+        College.setFocusable(false);
+        College.setRequestFocusEnabled(false);
+        BGPanel.add(College, new org.netbeans.lib.awtextra.AbsoluteConstraints(188, 215, 284, 17));
 
         Email.setBorder(null);
         Email.setDisabledTextColor(new java.awt.Color(255, 255, 255));
-        Email.addActionListener(this::EmailActionPerformed);
-        BGPanel.add(Email, new org.netbeans.lib.awtextra.AbsoluteConstraints(638, 162, 284, 18));
+        Email.setFocusable(false);
+        Email.setRequestFocusEnabled(false);
+        BGPanel.add(Email, new org.netbeans.lib.awtextra.AbsoluteConstraints(638, 137, 284, 18));
 
         City.setBorder(null);
-        BGPanel.add(City, new org.netbeans.lib.awtextra.AbsoluteConstraints(638, 189, 284, 17));
+        City.setFocusable(false);
+        City.setRequestFocusEnabled(false);
+        BGPanel.add(City, new org.netbeans.lib.awtextra.AbsoluteConstraints(638, 163, 284, 17));
 
-        Back.setBorderPainted(false);
-        Back.setContentAreaFilled(false);
+        FInfoL.setFont(new java.awt.Font("Product Sans", 1, 18)); // NOI18N
+        FInfoL.setForeground(new java.awt.Color(61, 31, 92));
+        FInfoL.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        FInfoL.setText("Faculty Information                       ");
+        BGPanel.add(FInfoL, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 40, 360, 100));
+
+        FInfoL1.setFont(new java.awt.Font("Product Sans", 1, 18)); // NOI18N
+        FInfoL1.setForeground(new java.awt.Color(61, 31, 92));
+        FInfoL1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        FInfoL1.setText("Faculty Assigned Classes           ");
+        BGPanel.add(FInfoL1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 235, 360, 90));
+
+        Back.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         Back.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 BackMouseClicked(evt);
@@ -167,13 +244,16 @@ public class ViewFaculty extends javax.swing.JDialog {
                 BackMouseExited(evt);
             }
         });
-        BGPanel.add(Back, new org.netbeans.lib.awtextra.AbsoluteConstraints(950, 11, 40, 40));
+        BGPanel.add(Back, new org.netbeans.lib.awtextra.AbsoluteConstraints(957, 16, 28, 28));
 
-        Back1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/BackIcon.png"))); // NOI18N
-        Back1.setBorderPainted(false);
-        Back1.setContentAreaFilled(false);
-        Back1.addActionListener(this::Back1ActionPerformed);
-        BGPanel.add(Back1, new org.netbeans.lib.awtextra.AbsoluteConstraints(950, 11, 40, 40));
+        BackB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/BackIcon.png"))); // NOI18N
+        BGPanel.add(BackB, new org.netbeans.lib.awtextra.AbsoluteConstraints(956, 10, 30, 40));
+
+        ViewStudentL.setFont(new java.awt.Font("Product Sans", 1, 20)); // NOI18N
+        ViewStudentL.setForeground(new java.awt.Color(255, 255, 255));
+        ViewStudentL.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        ViewStudentL.setText("VIEWING FACULTY RECORD");
+        BGPanel.add(ViewStudentL, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 60));
 
         ViewFacultyBG.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/ViewFaculty.png"))); // NOI18N
         BGPanel.add(ViewFacultyBG, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
@@ -181,51 +261,38 @@ public class ViewFaculty extends javax.swing.JDialog {
         getContentPane().add(BGPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 600));
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void FacultyIDActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_FacultyIDActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_FacultyIDActionPerformed
-
-    private void NameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_NameActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_NameActionPerformed
-
-    private void EmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_EmailActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_EmailActionPerformed
-
-    private void Back1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Back1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_Back1ActionPerformed
-
     private void BackMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_BackMouseClicked
-        Back.setVisible(true);
+        BackB.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_BackMouseClicked
 
     private void BackMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_BackMouseEntered
-        Back.setVisible(true);
+        BackB.setVisible(true);
     }//GEN-LAST:event_BackMouseEntered
 
     private void BackMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_BackMouseExited
-        Back.setVisible(false);
+        BackB.setVisible(false);
     }//GEN-LAST:event_BackMouseExited
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel BGPanel;
-    private javax.swing.JButton Back;
-    private javax.swing.JButton Back1;
+    private javax.swing.JLabel Back;
+    private javax.swing.JLabel BackB;
     private javax.swing.JTextField City;
     private javax.swing.JTextField College;
     private javax.swing.JTextField Department;
     private javax.swing.JTextField Email;
     private javax.swing.JTextField EmploymentType;
+    private javax.swing.JLabel FInfoL;
+    private javax.swing.JLabel FInfoL1;
     private javax.swing.JTextField FacultyID;
     private javax.swing.JTextField Name;
     private javax.swing.JLabel ViewFacultyBG;
     private javax.swing.JScrollPane ViewFacultyScrollPane;
     private javax.swing.JTable ViewFacultyTable;
+    private javax.swing.JLabel ViewStudentL;
     // End of variables declaration//GEN-END:variables
 }

@@ -1,9 +1,5 @@
 package com.udj.gui;
 
-import com.udj.gui.components.FacultyActionCellEditor;
-import com.udj.gui.components.ActionCellRenderer;
-import com.udj.gui.components.CustomComboBox;
-import com.udj.gui.components.CustomScrollBarUI;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -21,7 +17,7 @@ public class FacultyManagement extends javax.swing.JPanel {
     public FacultyManagement(AdminDB parentFrame) {
         this.parentFrame = parentFrame;
         initComponents();
-        
+        updateAdminInfo();
         styleTable();
         styleScrollBar();
         DashboardC1.setVisible(false);
@@ -33,8 +29,8 @@ public class FacultyManagement extends javax.swing.JPanel {
         FacultyScrollPane.getViewport().setOpaque(true);
         FacultyScrollPane.getViewport().setBackground(Color.decode("#F4E8FA")); 
         FacultyScrollPane.setBorder(BorderFactory.createEmptyBorder());
-        CustomComboBox.applyStyle(CollegeCB);
-        CollegeCB.setBorder(new LineBorder(new Color(0x8750A6), 1, true));
+        CustomComboBox.applyStyle(DepartmentCB);
+        DepartmentCB.setBorder(new LineBorder(new Color(0x8750A6), 1, true));
         loadFacultyData();
         setupActionColumn();    
         Search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
@@ -47,9 +43,21 @@ public class FacultyManagement extends javax.swing.JPanel {
         });
     }
     
+    private void updateAdminInfo() {
+        String name = parentFrame.getCurrentAdminName();
+        String id = parentFrame.getCurrentAdminID();
+        if (AdminName != null) {
+            AdminName.setText(name); 
+        }
+        if (AdminID != null) {
+            AdminID.setText(id);     
+        }
+    }
+    
     private void setupActionColumn() {
-        FacultyTable.getColumnModel().getColumn(5).setCellRenderer(new ActionCellRenderer());
-        FacultyTable.getColumnModel().getColumn(5).setCellEditor(new FacultyActionCellEditor(FacultyTable, this));
+        FacultyTable.getColumnModel().getColumn(4).setCellRenderer(new StudentActionCellRenderer());
+        FacultyTable.getColumnModel().getColumn(4).setCellEditor(new FacultyActionCellEditor(FacultyTable, this));
+        FacultyTable.getTableHeader().setReorderingAllowed(false);
         FacultyTable.setRowHeight(30);
     }
     
@@ -57,13 +65,15 @@ public class FacultyManagement extends javax.swing.JPanel {
         DefaultTableModel model = (DefaultTableModel) FacultyTable.getModel();
         model.setRowCount(0); 
         
-        String selectedFilter = (String) CollegeCB.getSelectedItem();
-        String targetCollegeName = "";
+        String selectedFilter = (String) DepartmentCB.getSelectedItem();
+        String targetDepartment = "";
         if (selectedFilter != null) {
-            targetCollegeName = switch (selectedFilter) {
-                case "COS" -> "College of Science";
-                case "COE" -> "College of Engineering";
-                case "CLA" -> "College of Liberal Arts";
+            targetDepartment = switch (selectedFilter) {
+                case "General Education" -> "General Education Department";
+                case "Computer Studies" -> "Computer Studies Department";
+                case "Chemistry" -> "Chemistry Department";
+                case "Engineering" -> "Engineering Department";   
+                case "Management" -> "Management Department";
                 default -> "ALL";
             };
         }
@@ -79,20 +89,19 @@ public class FacultyManagement extends javax.swing.JPanel {
         for (String[] fac : faculty) {
             String id = fac[0];
             String name = fac[1];
-            String facultyCollege = fac[4]; 
+            String facultyDept = fac[2]; 
 
-            boolean matchesCollege = "ALL".equals(targetCollegeName) || facultyCollege.equals(targetCollegeName);
+            boolean matchesDept = "ALL".equals(targetDepartment) || facultyDept.equals(targetDepartment);
             boolean matchesSearch = searchText.isEmpty() || 
                                     id.toLowerCase().contains(searchText) || 
                                     name.toLowerCase().contains(searchText);
 
-            if (matchesCollege && matchesSearch) {
+            if (matchesDept && matchesSearch) {
                 Object[] row = {
                     fac[0],  
                     fac[1],  
                     fac[2],  
                     fac[3],  
-                    fac[4], 
                     "⋮"     
                 };
                 model.addRow(row);
@@ -138,7 +147,6 @@ public class FacultyManagement extends javax.swing.JPanel {
         AddFacultytC = new javax.swing.JLabel();
         FacultyScrollPane = new javax.swing.JScrollPane();
         FacultyTable = new javax.swing.JTable();
-        CollegeCB = new javax.swing.JComboBox<>();
         Search = new javax.swing.JTextField();
         CoursesnCurriC = new javax.swing.JButton();
         SystemC = new javax.swing.JButton();
@@ -149,6 +157,11 @@ public class FacultyManagement extends javax.swing.JPanel {
         FacultyC1 = new com.udj.gui.components.ButtonBG();
         CoursesnCurriC1 = new com.udj.gui.components.ButtonBG();
         SystemC1 = new com.udj.gui.components.ButtonBG();
+        AdminName = new javax.swing.JLabel();
+        AdminID = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        DepartmentCB = new javax.swing.JComboBox<>();
+        jLabel2 = new javax.swing.JLabel();
         FacultyBG = new com.udj.gui.components.ButtonLabelBG();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -161,21 +174,39 @@ public class FacultyManagement extends javax.swing.JPanel {
         });
         add(AddFacultytC, new org.netbeans.lib.awtextra.AbsoluteConstraints(880, 170, 70, 22));
 
+        FacultyTable.setAutoCreateRowSorter(true);
         FacultyTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
             new String [] {
-                "Faculty ID", "Name", "Department", "Employment Type", "College", "Actions"
+                "Faculty ID", "Name", "Department", "Employment Type", "Actions"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, true
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         FacultyScrollPane.setViewportView(FacultyTable);
+        if (FacultyTable.getColumnModel().getColumnCount() > 0) {
+            FacultyTable.getColumnModel().getColumn(0).setMinWidth(100);
+            FacultyTable.getColumnModel().getColumn(0).setPreferredWidth(100);
+            FacultyTable.getColumnModel().getColumn(0).setMaxWidth(100);
+            FacultyTable.getColumnModel().getColumn(1).setResizable(false);
+            FacultyTable.getColumnModel().getColumn(2).setResizable(false);
+            FacultyTable.getColumnModel().getColumn(3).setMinWidth(120);
+            FacultyTable.getColumnModel().getColumn(3).setPreferredWidth(120);
+            FacultyTable.getColumnModel().getColumn(3).setMaxWidth(120);
+            FacultyTable.getColumnModel().getColumn(4).setMinWidth(120);
+            FacultyTable.getColumnModel().getColumn(4).setPreferredWidth(120);
+            FacultyTable.getColumnModel().getColumn(4).setMaxWidth(120);
+        }
 
         add(FacultyScrollPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(272, 216, 696, 344));
-
-        CollegeCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ALL", "CLA", "COE", "COS", " " }));
-        CollegeCB.addActionListener(this::CollegeCBActionPerformed);
-        add(CollegeCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 180, 66, 20));
 
         Search.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
         Search.setForeground(new java.awt.Color(102, 102, 102));
@@ -284,13 +315,30 @@ public class FacultyManagement extends javax.swing.JPanel {
         SystemC1.setContentAreaFilled(false);
         add(SystemC1, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 472, 160, 38));
 
+        AdminName.setFont(new java.awt.Font("Product Sans", 1, 10)); // NOI18N
+        AdminName.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        add(AdminName, new org.netbeans.lib.awtextra.AbsoluteConstraints(755, 13, 200, 30));
+
+        AdminID.setFont(new java.awt.Font("Arial", 0, 8)); // NOI18N
+        AdminID.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        AdminID.setToolTipText("");
+        add(AdminID, new org.netbeans.lib.awtextra.AbsoluteConstraints(815, 13, 140, 50));
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
+        jLabel1.setText("by Departments:");
+        add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 165, -1, -1));
+
+        DepartmentCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ALL", "General Education", "Computer Studies", "Chemistry", "Engineering", "Management" }));
+        DepartmentCB.addActionListener(this::DepartmentCBActionPerformed);
+        add(DepartmentCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 180, 145, 20));
+
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        jLabel2.setText("Filter");
+        add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 150, -1, -1));
+
         FacultyBG.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/FMBG.png"))); // NOI18N
         add(FacultyBG, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 600));
     }// </editor-fold>//GEN-END:initComponents
-
-    private void CollegeCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CollegeCBActionPerformed
-        loadFacultyData();
-    }//GEN-LAST:event_CollegeCBActionPerformed
 
     private void SearchFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_SearchFocusGained
         if (Search.getText().equals(PLACEHOLDER_TEXT)) {
@@ -370,13 +418,19 @@ public class FacultyManagement extends javax.swing.JPanel {
         });
     }//GEN-LAST:event_AddFacultytCMouseClicked
 
+    private void DepartmentCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DepartmentCBActionPerformed
+        refreshTable();
+    }//GEN-LAST:event_DepartmentCBActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel AddFacultytC;
-    private javax.swing.JComboBox<String> CollegeCB;
+    private javax.swing.JLabel AdminID;
+    private javax.swing.JLabel AdminName;
     private javax.swing.JButton CoursesnCurriC;
     private javax.swing.JButton CoursesnCurriC1;
     private javax.swing.JButton DashboardC;
     private javax.swing.JButton DashboardC1;
+    private javax.swing.JComboBox<String> DepartmentCB;
     private javax.swing.JLabel FacultyBG;
     private javax.swing.JButton FacultyC1;
     private javax.swing.JScrollPane FacultyScrollPane;
@@ -386,5 +440,7 @@ public class FacultyManagement extends javax.swing.JPanel {
     private javax.swing.JButton StudentC1;
     private javax.swing.JButton SystemC;
     private javax.swing.JButton SystemC1;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     // End of variables declaration//GEN-END:variables
 }

@@ -1,7 +1,5 @@
 package com.udj.gui;
 
-import com.udj.gui.components.AddSaveConfirm;
-import com.udj.gui.components.CustomComboBox;
 import com.udj.logic.StudentManager;
 
 public class AddStudent extends javax.swing.JDialog {
@@ -15,7 +13,6 @@ public class AddStudent extends javax.swing.JDialog {
         initComponents();
         CustomComboBox.applyStyle(Program); CustomComboBox.applyStyle(Department); CustomComboBox.applyStyle(College); CustomComboBox.applyStyle(YearLevel); CustomComboBox.applyStyle(Status);
         CustomComboBox.applyScrollbar(Program);
-        StudentID.setText(StudentManager.generateStudentID());
         StudentID.setEditable(false); 
         BackB.setVisible(false);
     }
@@ -107,6 +104,11 @@ public class AddStudent extends javax.swing.JDialog {
 
         Program.setBackground(new java.awt.Color(242, 216, 255));
         Program.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select Program -", "Bachelor of Science in Information Technology", "Bachelor of Science in Computer Science", "Bachelor of Science in Information System", "Bachelor of Science in Environmental Science", "Bachelor of Applied Science in Laboratory Technology", "Bachelor of Science in Civil Engineering", "Bachelor of Science in Electrical Engineering", "Bachelor of Science in Electronics Engineering", "Bachelor of Science in Mechanical Engineering", "Bachelor of Science in Entrepreneurship Management", "Bachelor of Science in Hospitality Management" }));
+        Program.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ProgramActionPerformed(evt);
+            }
+        });
         BGPanel.add(Program, new org.netbeans.lib.awtextra.AbsoluteConstraints(171, 138, 313, 18));
 
         Department.setBackground(new java.awt.Color(242, 216, 255));
@@ -119,6 +121,11 @@ public class AddStudent extends javax.swing.JDialog {
 
         YearLevel.setBackground(new java.awt.Color(242, 216, 255));
         YearLevel.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select Year Level -", "First Year", "Second Year", "Third Year", "Fourth Year" }));
+        YearLevel.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                YearLevelActionPerformed(evt);
+            }
+        });
         BGPanel.add(YearLevel, new org.netbeans.lib.awtextra.AbsoluteConstraints(171, 220, 313, 18));
 
         Status.setBackground(new java.awt.Color(242, 216, 255));
@@ -165,7 +172,6 @@ public class AddStudent extends javax.swing.JDialog {
     private void SaveCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SaveCMouseClicked
       String id = StudentID.getText().trim();
         if (id.isEmpty()) {
-            id = StudentManager.generateStudentID();
             StudentID.setText(id);
         }
         
@@ -177,18 +183,19 @@ public class AddStudent extends javax.swing.JDialog {
         String college = College.getSelectedItem().toString();
         String rawYear = YearLevel.getSelectedItem().toString();
         String status = Status.getSelectedItem().toString();
+        
+        String currentSem = com.udj.logic.SystemConfigManager.getSemester();
+        String programCode = com.udj.logic.StudentManager.getProgramCode(program);
+        String block = com.udj.logic.BlockManager.getOrGenerateAvailableBlock(programCode, rawYear, currentSem);
 
-        String yearCode = "1";
-        switch (rawYear) {
-            case "First Year" -> yearCode = "1";
-            case "Second Year" -> yearCode = "2";
-            case "Third Year" -> yearCode = "3";
-            case "Fourth Year" -> yearCode = "4";
+        if (block.equals("FULL")) {
+            javax.swing.JOptionPane.showMessageDialog(this, 
+                "Enrollment Closed for " + programCode + " " + rawYear + ".\n" +
+                "Sections A, B, and C are all full!", 
+                "Enrollment Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return; 
         }
-
-        String programCode = StudentManager.getProgramCode(program);
-        String block = programCode + "-" + yearCode;
-
+        
         if (name.isEmpty() || email.isEmpty() || city.isEmpty() ||
             program.equals("- Select Program -") || department.equals("- Select Department -") ||
             college.equals("- Select College -") || rawYear.equals("- Select Year Level -") ||
@@ -224,7 +231,6 @@ public class AddStudent extends javax.swing.JDialog {
                 parentPanel.refreshTable();
             }            
             
-            StudentID.setText(StudentManager.generateStudentID());
             Name.setText("");
             Email.setText("");
             City.setText("");
@@ -265,6 +271,26 @@ public class AddStudent extends javax.swing.JDialog {
     private void BackMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_BackMouseExited
         BackB.setVisible(false);
     }//GEN-LAST:event_BackMouseExited
+
+    private void YearLevelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_YearLevelActionPerformed
+        String selectedYear = (String) YearLevel.getSelectedItem();
+
+        if (selectedYear != null && !selectedYear.equals("- Select Year Level -")) {
+
+            String newID = com.udj.logic.StudentManager.generateStudentID(selectedYear);
+
+            StudentID.setText(newID);
+        } else {
+            StudentID.setText("");
+        }
+    }//GEN-LAST:event_YearLevelActionPerformed
+
+    private void ProgramActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ProgramActionPerformed
+        String selectedProgram = (String) Program.getSelectedItem();
+        String[] info = com.udj.logic.StudentManager.getDeptAndCollegeInfo(selectedProgram);
+        Department.setSelectedItem(info[0]);
+        College.setSelectedItem(info[1]);
+    }//GEN-LAST:event_ProgramActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel AddStudent;

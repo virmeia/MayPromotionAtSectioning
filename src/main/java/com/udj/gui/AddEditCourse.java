@@ -1,6 +1,5 @@
 package com.udj.gui;
 
-import com.udj.gui.components.CustomComboBox;
 import javax.swing.JOptionPane;
 
 public class AddEditCourse extends javax.swing.JDialog {
@@ -121,7 +120,7 @@ public class AddEditCourse extends javax.swing.JDialog {
         Units.setOpaque(false);
 
         Department.setBackground(new java.awt.Color(242, 216, 255));
-        Department.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select Department -", "All", "Computer Studies", "Chemistry", "Engineering", "Management" }));
+        Department.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select Department -", "General Education", "Computer Studies", "Chemistry", "Engineering", "Management" }));
         BGPanel.add(Department, new org.netbeans.lib.awtextra.AbsoluteConstraints(189, 167, 296, 18));
 
         YearLevel.setBackground(new java.awt.Color(242, 216, 255));

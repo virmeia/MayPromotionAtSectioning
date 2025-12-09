@@ -1,8 +1,6 @@
 
 package com.udj.gui;
 
-import com.udj.gui.components.CustomComboBox;
-import com.udj.gui.components.FEditSaveConfirm;
 import com.udj.logic.FacultyManager;
 
 public class EditFaculty extends javax.swing.JDialog {
@@ -23,11 +21,30 @@ public class EditFaculty extends javax.swing.JDialog {
         this(parent, modal, null);
     }
     
+    public void loadFacultyDetails(String id) {
+        String[] data = FacultyManager.getFaculty(id);
+        if (data != null) {
+            FacultyID.setText(data[0]);
+            Name.setText(data[1]);
+            Department.setSelectedItem(data[2]);
+            EmploymentType.setSelectedItem(data[3]);
+            College.setSelectedItem(data[4]);
+            Email.setText(data[5]);
+            City.setText(data[6]);
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Error: Faculty not found!");
+            this.dispose();
+        }
+    }
+    
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         BGPanel = new javax.swing.JPanel();
+        Save = new javax.swing.JButton();
+        Clear = new javax.swing.JButton();
+        Back = new javax.swing.JButton();
         Name = new javax.swing.JTextField();
         FacultyID = new javax.swing.JTextField();
         Department = new javax.swing.JComboBox<>();
@@ -35,28 +52,59 @@ public class EditFaculty extends javax.swing.JDialog {
         College = new javax.swing.JComboBox<>();
         Email = new javax.swing.JTextField();
         City = new javax.swing.JTextField();
-        Header = new javax.swing.JLabel();
-        Save = new javax.swing.JButton();
-        Back = new javax.swing.JButton();
-        Clear = new javax.swing.JButton();
-        EditBG = new javax.swing.JLabel();
+        NewStudentLabel = new javax.swing.JLabel();
+        EditBG = new com.udj.gui.components.ButtonLabelBG();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         BGPanel.setMinimumSize(new java.awt.Dimension(540, 400));
         BGPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        Save.setBorderPainted(false);
+        Save.setContentAreaFilled(false);
+        Save.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        Save.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                SaveMouseClicked(evt);
+            }
+        });
+        BGPanel.add(Save, new org.netbeans.lib.awtextra.AbsoluteConstraints(425, 357, 90, 25));
+
+        Clear.setBorderPainted(false);
+        Clear.setContentAreaFilled(false);
+        Clear.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        Clear.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                ClearMouseClicked(evt);
+            }
+        });
+        BGPanel.add(Clear, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 357, 90, 25));
+
+        Back.setBorderPainted(false);
+        Back.setContentAreaFilled(false);
+        Back.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        Back.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                BackMouseClicked(evt);
+            }
+        });
+        BGPanel.add(Back, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 10, 20, 20));
+
+        Name.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         Name.setBorder(null);
         BGPanel.add(Name, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 101, 290, 19));
 
-        FacultyID.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        FacultyID.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         FacultyID.setForeground(new java.awt.Color(102, 102, 102));
         FacultyID.setBorder(null);
+        FacultyID.setFocusable(false);
+        FacultyID.setRequestFocusEnabled(false);
         FacultyID.setSelectionColor(new java.awt.Color(255, 255, 255));
         BGPanel.add(FacultyID, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 128, 290, 19));
+        FacultyID.setOpaque(false);
 
         Department.setBackground(new java.awt.Color(242, 216, 255));
-        Department.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select Department -", "Computer Studies Department", "Chemistry Department", "Engineering Department", "Entrepreneurship and Management Department" }));
+        Department.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select Department -", "General Education Department", "Computer Studies Department", "Chemistry Department", "Engineering Department", "Entrepreneurship and Management Department" }));
         BGPanel.add(Department, new org.netbeans.lib.awtextra.AbsoluteConstraints(168, 155, 318, 21));
 
         EmploymentType.setBackground(new java.awt.Color(242, 216, 255));
@@ -67,47 +115,19 @@ public class EditFaculty extends javax.swing.JDialog {
         College.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select College -", "College of Science", "College of Engineering", "College of Liberal Arts" }));
         BGPanel.add(College, new org.netbeans.lib.awtextra.AbsoluteConstraints(168, 228, 318, 21));
 
+        Email.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         Email.setBorder(null);
-        Email.addActionListener(this::EmailActionPerformed);
         BGPanel.add(Email, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 259, 290, 18));
 
+        City.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         City.setBorder(null);
-        City.addActionListener(this::CityActionPerformed);
         BGPanel.add(City, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 286, 290, 18));
 
-        Header.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        Header.setForeground(new java.awt.Color(255, 255, 255));
-        Header.setText("EDIT FACULTY RECORD");
-        BGPanel.add(Header, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 0, 230, 40));
-
-        Save.setBorderPainted(false);
-        Save.setContentAreaFilled(false);
-        Save.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                SaveMouseClicked(evt);
-            }
-        });
-        BGPanel.add(Save, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 350, 100, 40));
-
-        Back.setBorderPainted(false);
-        Back.setContentAreaFilled(false);
-        Back.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                BackMouseClicked(evt);
-            }
-        });
-        Back.addActionListener(this::BackActionPerformed);
-        BGPanel.add(Back, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 10, 20, 20));
-
-        Clear.setBorderPainted(false);
-        Clear.setContentAreaFilled(false);
-        Clear.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                ClearMouseClicked(evt);
-            }
-        });
-        Clear.addActionListener(this::ClearActionPerformed);
-        BGPanel.add(Clear, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 350, 100, 40));
+        NewStudentLabel.setFont(new java.awt.Font("Product Sans", 1, 18)); // NOI18N
+        NewStudentLabel.setForeground(new java.awt.Color(255, 255, 255));
+        NewStudentLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        NewStudentLabel.setText("EDIT FACULTY RECORD");
+        BGPanel.add(NewStudentLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 540, 40));
 
         EditBG.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Faculty.png"))); // NOI18N
         BGPanel.add(EditBG, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 540, 400));
@@ -126,23 +146,14 @@ public class EditFaculty extends javax.swing.JDialog {
         );
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void BackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BackActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_BackActionPerformed
-
-    private void ClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ClearActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_ClearActionPerformed
-
     private void BackMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_BackMouseClicked
-        // TODO add your handling code here:
         this.dispose();
     }//GEN-LAST:event_BackMouseClicked
 
     private void SaveMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SaveMouseClicked
-        // TODO add your handling code here:
         String id = FacultyID.getText().trim();
         String name = Name.getText().trim();
         String email = Email.getText().trim();
@@ -177,12 +188,7 @@ public class EditFaculty extends javax.swing.JDialog {
         }
     }//GEN-LAST:event_SaveMouseClicked
 
-    private void CityActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CityActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_CityActionPerformed
-
     private void ClearMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_ClearMouseClicked
-        // TODO add your handling code here:
         Name.setText("");
         Email.setText("");
         City.setText("");
@@ -190,26 +196,6 @@ public class EditFaculty extends javax.swing.JDialog {
         EmploymentType.setSelectedIndex(0);
         College.setSelectedIndex(0);
     }//GEN-LAST:event_ClearMouseClicked
-
-    private void EmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_EmailActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_EmailActionPerformed
-
-    public void loadFacultyDetails(String id) {
-        String[] data = FacultyManager.getFaculty(id);
-        if (data != null) {
-            FacultyID.setText(data[0]);
-            Name.setText(data[1]);
-            Department.setSelectedItem(data[2]);
-            EmploymentType.setSelectedItem(data[3]);
-            College.setSelectedItem(data[4]);
-            Email.setText(data[5]);
-            City.setText(data[6]);
-        } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "Error: Faculty not found!");
-            this.dispose();
-        }
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel BGPanel;
@@ -222,8 +208,8 @@ public class EditFaculty extends javax.swing.JDialog {
     private javax.swing.JTextField Email;
     private javax.swing.JComboBox<String> EmploymentType;
     private javax.swing.JTextField FacultyID;
-    private javax.swing.JLabel Header;
     private javax.swing.JTextField Name;
+    private javax.swing.JLabel NewStudentLabel;
     private javax.swing.JButton Save;
     // End of variables declaration//GEN-END:variables
 }

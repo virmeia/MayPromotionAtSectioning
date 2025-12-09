@@ -22,12 +22,11 @@ public class AuditLogViewer extends JDialog {
     private static final String LOG_FILE = "src/main/resources/data/AccountActivityLogs.txt";
 
     public AuditLogViewer(java.awt.Frame parent) {
-        super(parent, "System Audit Logs", true); // true = Modal (blocks other windows)
+        super(parent, "System Audit Logs", true); 
         setSize(600, 500);
         setLocationRelativeTo(parent);
         setLayout(new java.awt.BorderLayout());
 
-        // 1. HEADER (Summary)
         summaryLabel = new JLabel("Loading logs...");
         summaryLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
         summaryLabel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
@@ -36,24 +35,22 @@ public class AuditLogViewer extends JDialog {
         summaryLabel.setForeground(Color.decode("#2e1448"));
         add(summaryLabel, java.awt.BorderLayout.NORTH);
 
-        // 2. TABLE SETUP
         String[] columns = {"User ID", "Action", "Timestamp"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // Disable editing
+                return false; 
             }
         };
 
         logTable = new JTable(tableModel);
-        styleTable(); // Apply your purple styling
+        styleTable(); 
         
         JScrollPane scrollPane = new JScrollPane(logTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
         scrollPane.getViewport().setBackground(Color.WHITE);
         add(scrollPane, java.awt.BorderLayout.CENTER);
 
-        // 3. LOAD DATA
         loadLogs();
     }
 
@@ -71,9 +68,6 @@ public class AuditLogViewer extends JDialog {
 
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
             String line;
-            // Read lines and add to table
-            // Storing in a list first to reverse order (Newest First) if desired, 
-            // but for simple logs, standard order is fine.
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty()) continue;
 
@@ -81,7 +75,6 @@ public class AuditLogViewer extends JDialog {
                 if (data.length >= 3) {
                     tableModel.addRow(new Object[]{data[0], data[1], data[2]});
                     
-                    // Simple Stats Counting
                     totalActions++;
                     String action = data[1].toLowerCase();
                     if (action.contains("created")) creations++;
@@ -90,7 +83,6 @@ public class AuditLogViewer extends JDialog {
                 }
             }
             
-            // Update Summary Label
             summaryLabel.setText(String.format(
                 "<html>Total Actions: %d &nbsp;|&nbsp; <font color='green'>Created: %d</font> &nbsp;|&nbsp; <font color='red'>Deleted: %d</font> &nbsp;|&nbsp; <font color='blue'>Resets: %d</font></html>", 
                 totalActions, creations, deletions, resets
@@ -104,6 +96,7 @@ public class AuditLogViewer extends JDialog {
 
     private void styleTable() {
         logTable.setRowHeight(30);
+        logTable.getTableHeader().setReorderingAllowed(false);
         logTable.getTableHeader().setBackground(Color.decode("#8f6da0"));
         logTable.getTableHeader().setForeground(Color.WHITE);
         logTable.getTableHeader().setFont(new Font("Arial", Font.BOLD, 12));
@@ -111,7 +104,6 @@ public class AuditLogViewer extends JDialog {
         logTable.setShowGrid(true);
         logTable.setGridColor(new Color(140, 104, 160, 25));
         
-        // Center text in cells
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(JLabel.CENTER);
         for (int i = 0; i < logTable.getColumnCount(); i++) {

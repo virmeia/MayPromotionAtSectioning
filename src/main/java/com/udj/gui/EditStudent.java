@@ -1,8 +1,8 @@
 package com.udj.gui;
 
-import com.udj.gui.components.CustomComboBox;
-import com.udj.gui.components.EditSaveConfirm;
+import com.udj.logic.BlockManager;
 import com.udj.logic.StudentManager;
+import com.udj.logic.SystemConfigManager;
 
 public class EditStudent extends javax.swing.JDialog {
     
@@ -15,12 +15,29 @@ public class EditStudent extends javax.swing.JDialog {
         initComponents();
         CustomComboBox.applyStyle(Program); CustomComboBox.applyStyle(Department); CustomComboBox.applyStyle(College); CustomComboBox.applyStyle(YearLevel); CustomComboBox.applyStyle(Status);
         CustomComboBox.applyScrollbar(Program);
-        StudentID.setText(StudentManager.generateStudentID());
         StudentID.setEditable(false); 
     }
     
     public EditStudent(java.awt.Frame parent, boolean modal) {
         this(parent, modal, null);
+    }
+    
+    public void loadStudentDetails(String id) {
+        String[] data = StudentManager.getStudent(id);
+        if (data != null) {
+            StudentID.setText(data[0]);
+            Name.setText(data[1]);
+            Program.setSelectedItem(data[2]);
+            Department.setSelectedItem(data[3]);
+            College.setSelectedItem(data[4]);
+            YearLevel.setSelectedItem(data[5]);
+            Status.setSelectedItem(data[6]);
+            Email.setText(data[7]);
+            City.setText(data[8]);
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Error: Student not found!");
+            this.dispose();
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -75,11 +92,6 @@ public class EditStudent extends javax.swing.JDialog {
         Name.setAutoscrolls(false);
         Name.setBorder(null);
         Name.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        Name.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                NameActionPerformed(evt);
-            }
-        });
         BGPanel.add(Name, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 82, 300, 20));
         Name.setOpaque(false);
 
@@ -90,16 +102,16 @@ public class EditStudent extends javax.swing.JDialog {
         StudentID.setBorder(null);
         StudentID.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         StudentID.setRequestFocusEnabled(false);
-        StudentID.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                StudentIDActionPerformed(evt);
-            }
-        });
         BGPanel.add(StudentID, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 110, 300, 20));
         StudentID.setOpaque(false);
 
         Program.setBackground(new java.awt.Color(242, 216, 255));
         Program.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "- Select Program -", "Bachelor of Science in Information Technology", "Bachelor of Science in Computer Science", "Bachelor of Science in Information System", "Bachelor of Science in Environmental Science", "Bachelor of Applied Science in Laboratory Technology", "Bachelor of Science in Civil Engineering", "Bachelor of Science in Electrical Engineering", "Bachelor of Science in Electronics Engineering", "Bachelor of Science in Mechanical Engineering", "Bachelor of Science in Entrepreneurship Management", "Bachelor of Science in Hospitality Management", "Bachelor of Arts in Management major in Industrial Management" }));
+        Program.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ProgramActionPerformed(evt);
+            }
+        });
         BGPanel.add(Program, new org.netbeans.lib.awtextra.AbsoluteConstraints(171, 138, 313, 18));
 
         Department.setBackground(new java.awt.Color(242, 216, 255));
@@ -122,11 +134,6 @@ public class EditStudent extends javax.swing.JDialog {
         Email.setAutoscrolls(false);
         Email.setBorder(null);
         Email.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        Email.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                EmailActionPerformed(evt);
-            }
-        });
         BGPanel.add(Email, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 274, 300, 20));
         Email.setOpaque(false);
 
@@ -134,11 +141,6 @@ public class EditStudent extends javax.swing.JDialog {
         City.setAutoscrolls(false);
         City.setBorder(null);
         City.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        City.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                CityActionPerformed(evt);
-            }
-        });
         BGPanel.add(City, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 301, 300, 20));
         City.setOpaque(false);
 
@@ -166,25 +168,9 @@ public class EditStudent extends javax.swing.JDialog {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void NameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_NameActionPerformed
-        
-    }//GEN-LAST:event_NameActionPerformed
-
-    private void StudentIDActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_StudentIDActionPerformed
-        
-    }//GEN-LAST:event_StudentIDActionPerformed
-
-    private void EmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_EmailActionPerformed
-        
-    }//GEN-LAST:event_EmailActionPerformed
-
     private void BackButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_BackButtonMouseClicked
         this.dispose();
     }//GEN-LAST:event_BackButtonMouseClicked
-
-    private void CityActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CityActionPerformed
-    
-    }//GEN-LAST:event_CityActionPerformed
     
     private void SaveCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SaveCMouseClicked
         String id = StudentID.getText().trim();
@@ -206,15 +192,16 @@ public class EditStudent extends javax.swing.JDialog {
             case "Fifth Year" -> yearCode = "5";
         }
 
-        String programCode = com.udj.logic.StudentManager.getProgramCode(program);
-        String block = programCode + "-" + yearCode;
+        String programCode = StudentManager.getProgramCode(program);
+        String currentSem = SystemConfigManager.getSemester();
 
-        if (name.isEmpty() || email.isEmpty() || city.isEmpty() ||
-            program.equals("- Select Program -") || department.equals("- Select Department -") ||
-            college.equals("- Select College -") || rawYear.equals("- Select Year Level -") ||
-            status.equals("- Select Status -"))
-        {
-            javax.swing.JOptionPane.showMessageDialog(this, "Please complete all fields.", "Incomplete", javax.swing.JOptionPane.WARNING_MESSAGE);
+        String block = BlockManager.getOrGenerateAvailableBlock(programCode, rawYear, currentSem);
+
+        if (block.equals("FULL")) {
+             javax.swing.JOptionPane.showMessageDialog(this, 
+                "Cannot update enrollment for " + programCode + " " + rawYear + ".\n" +
+                "All sections (A, B, C) are full!", 
+                "Enrollment Error", javax.swing.JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -247,24 +234,13 @@ public class EditStudent extends javax.swing.JDialog {
         Status.setSelectedIndex(0);
     }//GEN-LAST:event_ClearCMouseClicked
 
-    public void loadStudentDetails(String id) {
-        String[] data = StudentManager.getStudent(id);
-        if (data != null) {
-            StudentID.setText(data[0]);
-            Name.setText(data[1]);
-            Program.setSelectedItem(data[2]);
-            Department.setSelectedItem(data[3]);
-            College.setSelectedItem(data[4]);
-            YearLevel.setSelectedItem(data[5]);
-            Status.setSelectedItem(data[6]);
-            Email.setText(data[7]);
-            City.setText(data[8]);
-        } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "Error: Student not found!");
-            this.dispose();
-        }
-    }
-    
+    private void ProgramActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ProgramActionPerformed
+        String selectedProgram = (String) Program.getSelectedItem();
+        String[] info = com.udj.logic.StudentManager.getDeptAndCollegeInfo(selectedProgram);
+        Department.setSelectedItem(info[0]);
+        College.setSelectedItem(info[1]);
+    }//GEN-LAST:event_ProgramActionPerformed
+   
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel AddStudent;
     private javax.swing.JPanel BGPanel;

@@ -1,16 +1,14 @@
 package com.udj.gui;
 
-import com.udj.gui.components.StudentActionCellEditor;
-import com.udj.gui.components.ActionCellRenderer;
-import com.udj.gui.components.CustomComboBox;
-import com.udj.gui.components.CustomScrollBarUI;
+import com.udj.logic.StudentManager;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.util.List;
 import javax.swing.BorderFactory;
+import javax.swing.JOptionPane;
 import javax.swing.JScrollBar;
 import javax.swing.border.LineBorder;
-import com.udj.logic.StudentManager;
 import javax.swing.table.DefaultTableModel;
 
 public class StudentManagement extends javax.swing.JPanel {
@@ -22,21 +20,28 @@ public class StudentManagement extends javax.swing.JPanel {
         this.parentFrame = parentFrame;
         initComponents();
         
+        String currentSem = com.udj.logic.SystemConfigManager.getSemester();
+        CurrentSem.setText(currentSem); 
+        setComponentZOrder(CurrentSem, 0);
+        updateAdminInfo();
+        
         styleTable();
         styleScrollBar();
+        styleTabbedPane();
+        
         DashboardC1.setVisible(false);
         StudentC1.setVisible(true);
         FacultyC1.setVisible(false);
         CoursesnCurriC1.setVisible(false);
         SystemC1.setVisible(false);       
-        StudentScrollPane.setBorder(null);
-        StudentScrollPane.getViewport().setOpaque(true);
-        StudentScrollPane.getViewport().setBackground(Color.decode("#F4E8FA")); 
-        StudentScrollPane.setBorder(BorderFactory.createEmptyBorder());
+        
         CustomComboBox.applyStyle(CollegeCB);
+        CustomComboBox.applyStyle(YearLevelCB);
+        CustomComboBox.applyStyle(StatusCB);
         CollegeCB.setBorder(new LineBorder(new Color(0x8750A6), 1, true)); 
-        loadStudentData();
-        setupActionColumn(); 
+        YearLevelCB.setBorder(new LineBorder(new Color(0x8750A6), 1, true)); 
+        StatusCB.setBorder(new LineBorder(new Color(0x8750A6), 1, true)); 
+        
         Search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override
             public void insertUpdate(javax.swing.event.DocumentEvent e) { loadStudentData(); }
@@ -45,68 +50,194 @@ public class StudentManagement extends javax.swing.JPanel {
             @Override
             public void changedUpdate(javax.swing.event.DocumentEvent e) { loadStudentData(); }
         });
+        
+        this.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentShown(java.awt.event.ComponentEvent e) {
+                refreshTable();
+            }
+        });
+        
+        refreshTable();
     }
     
-    private void setupActionColumn() {
-        StudentTable.getColumnModel().getColumn(6).setCellRenderer(new ActionCellRenderer());
-        StudentTable.getColumnModel().getColumn(6).setCellEditor(new StudentActionCellEditor(StudentTable, this));
-        StudentTable.setRowHeight(30);
+    public void refreshTable() {
+        int selectedIndex = MainTabbedPane.getSelectedIndex();
+        
+        if (selectedIndex == 0) {
+            StatusCB.setEnabled(true);
+            loadStudentData();
+        } else {
+            StatusCB.setEnabled(false); 
+            StatusCB.setSelectedItem("ALL");
+            loadSectionData();
+        }
+        
+        String currentSem = com.udj.logic.SystemConfigManager.getSemester();
+        if (CurrentSem != null) CurrentSem.setText(currentSem);
+        
+        StudentTable.revalidate();
+        StudentTable.repaint();
+        SectionTable.revalidate();
+        SectionTable.repaint();
     }
     
-     private void loadStudentData() {
+    private void updateAdminInfo() {
+        String name = parentFrame.getCurrentAdminName();
+        String id = parentFrame.getCurrentAdminID();
+        if (AdminName != null) {
+            AdminName.setText(name); 
+        }
+        if (AdminID != null) {
+            AdminID.setText(id);     
+        }
+    }
+    
+    private void loadStudentData() {
         DefaultTableModel model = (DefaultTableModel) StudentTable.getModel();
         model.setRowCount(0); 
         
-        String selectedFilter = (String) CollegeCB.getSelectedItem();
-        String targetCollegeName = "";
-        if (selectedFilter != null) {
-            targetCollegeName = switch (selectedFilter) {
-                case "COS" -> "College of Science";
-                case "COE" -> "College of Engineering";
-                case "CLA" -> "College of Liberal Arts";
-                default -> "ALL";
-            };
-        }
+        String collegeFilter = (String) CollegeCB.getSelectedItem();
+        String yearFilter = (String) YearLevelCB.getSelectedItem();
+        String statusFilter = (String) StatusCB.getSelectedItem();
         
         String searchText = Search.getText().trim();
-        if (searchText.equals("Search Name or ID")) {
-            searchText = "";
-        }
+        if (searchText.equals(PLACEHOLDER_TEXT)) searchText = "";
         searchText = searchText.toLowerCase();
         
-        java.util.List<String[]> students = StudentManager.getAllStudents();
+        List<String[]> students = StudentManager.getAllStudents();
         
-        for (String[] student : students) {
+        for (String[] student : students) {       
             String id = student[0];
             String name = student[1];
             String studentCollege = student[4];
+            String studentYear = student[5];
+            String studentStatus = student[6];
 
-            boolean matchesCollege = "ALL".equals(targetCollegeName) || studentCollege.equals(targetCollegeName);
+            boolean matchesCollege = isCollegeMatch(collegeFilter, studentCollege);
+            boolean matchesYear = isYearMatch(yearFilter, studentYear);
+            boolean matchesStatus = statusFilter == null || statusFilter.equals("ALL") || studentStatus.equalsIgnoreCase(statusFilter);
+            
             boolean matchesSearch = searchText.isEmpty() || 
                                     id.toLowerCase().contains(searchText) || 
                                     name.toLowerCase().contains(searchText);
 
-            if (matchesCollege && matchesSearch) {
-                Object[] row = {
-                    student[0], 
-                    student[1], 
-                    student[2], 
-                    student[5], 
-                    student[3], 
-                    student[6], 
-                    "⋮"         
-                };
-                model.addRow(row);
+            if (matchesCollege && matchesYear && matchesStatus && matchesSearch) {
+                model.addRow(new Object[]{
+                    student[0], student[1], student[2], student[5], student[3], student[6], "⋮"
+                });
             }
         }   
     }
     
-    public void refreshTable() {
-        loadStudentData();
-        StudentTable.revalidate();
-        StudentTable.repaint();
+    private void loadSectionData() {
+        DefaultTableModel model = (DefaultTableModel) SectionTable.getModel();
+        model.setRowCount(0); 
+        
+        String currentSystemSem = com.udj.logic.SystemConfigManager.getSemester();
+        
+        String collegeFilter = (String) CollegeCB.getSelectedItem();
+        String yearFilter = (String) YearLevelCB.getSelectedItem();
+        
+        List<String[]> blocks = com.udj.logic.BlockManager.getAllBlocks();
+        
+        for (String[] blockData : blocks) {
+            if (blockData.length < 4) continue; 
+
+            String blockName = blockData[0];
+            String program = blockData[1];
+            String year = blockData[2];
+            String semester = blockData[3]; 
+            
+            if (!semester.equalsIgnoreCase(currentSystemSem)) continue; 
+            
+            boolean matchesCollege = isProgramUnderCollege(collegeFilter, program);
+            
+            boolean matchesYear = isYearNumberMatch(yearFilter, year);
+            
+            if (matchesCollege && matchesYear) {
+                int currentCount = getStudentCountInBlock(blockName);
+                int maxCapacity = 30; 
+                String capacityDisplay = currentCount + " / " + maxCapacity;
+                String status = (currentCount >= maxCapacity) ? "FULL" : "OPEN";
+                
+                model.addRow(new Object[]{
+                    blockName, 
+                    program, 
+                    year, 
+                    capacityDisplay, 
+                    status, 
+                    "Manage"
+                });
+            }
+        }
     }
     
+    private int getStudentCountInBlock(String blockName) {
+        int count = 0;
+        List<String[]> students = StudentManager.getAllStudents();
+        for (String[] s : students) {
+            if (s.length > 9 && s[9].trim().equalsIgnoreCase(blockName)) {
+                count++;
+            }
+        }
+        return count;
+    }
+    
+    private boolean isCollegeMatch(String filter, String data) {
+        if (filter == null || filter.equals("ALL")) return true;
+
+        String deptOrCollege = data.trim();
+        if (filter.equals("COS")) {
+            return deptOrCollege.contains("Computer Studies") || 
+                   deptOrCollege.contains("Chemistry") || 
+                   deptOrCollege.contains("College of Science");
+        }
+        if (filter.equals("COE")) {
+            return deptOrCollege.contains("Engineering") || 
+                   deptOrCollege.contains("College of Engineering");
+        }
+        if (filter.equals("CLA")) {
+            return deptOrCollege.contains("Management") || 
+                   deptOrCollege.contains("College of Liberal Arts");
+        }
+        return deptOrCollege.equalsIgnoreCase(filter);
+    }
+
+    private boolean isProgramUnderCollege(String collegeCode, String programCode) {
+        if (collegeCode == null || collegeCode.equals("ALL")) return true;
+        
+        if (collegeCode.equals("COS")) {
+            return programCode.startsWith("BSCS") || programCode.startsWith("BSIT") || programCode.startsWith("BSIS") || programCode.startsWith("BSES") || programCode.startsWith("BASLT");
+        }
+        if (collegeCode.equals("COE")) {
+            return programCode.startsWith("BSECE") || programCode.startsWith("BSEE") || programCode.startsWith("BSCE") || programCode.startsWith("BSME");
+        }
+        if (collegeCode.equals("CLA")) {
+            return programCode.startsWith("BSHM") || programCode.startsWith("BSEntrep");
+        }
+        return false;
+    }
+    
+    private boolean isYearMatch(String filter, String data) {
+        if (filter == null || filter.equals("ALL")) return true;
+        return data.equalsIgnoreCase(filter);
+    }
+    
+    private boolean isYearNumberMatch(String filterText, String dataNumber) {
+        if (filterText == null || filterText.equals("ALL")) return true;
+        
+        String numericFilter = switch (filterText) {
+            case "First Year" -> "1";
+            case "Second Year" -> "2";
+            case "Third Year" -> "3";
+            case "Fourth Year" -> "4";
+            default -> "0";
+        };
+        
+        return dataNumber.equals(numericFilter) || dataNumber.equalsIgnoreCase(filterText);
+    }
+     
     private void styleScrollBar() {
         JScrollBar verticalBar = StudentScrollPane.getVerticalScrollBar();
         verticalBar.setUI(new CustomScrollBarUI());
@@ -130,18 +261,89 @@ public class StudentManagement extends javax.swing.JPanel {
         StudentTable.setShowGrid(true);
         StudentTable.setGridColor(new Color(140, 104, 160, 25)); 
         StudentTable.setIntercellSpacing(new java.awt.Dimension(4, 1));
+        StudentTable.getColumnModel().getColumn(6).setCellRenderer(new StudentActionCellRenderer());
+        StudentTable.getColumnModel().getColumn(6).setCellEditor(new StudentActionCellEditor(StudentTable, this));
+        StudentTable.setRowHeight(30);
+        StudentTable.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        SectionTable.getTableHeader().setOpaque(false);
+        SectionTable.getTableHeader().setBackground(Color.decode("#8f6da0")); 
+        SectionTable.getTableHeader().setForeground(Color.WHITE);
+        SectionTable.getTableHeader().setFont(new java.awt.Font("Arial", Font.BOLD, 12));
+        SectionTable.setBackground(Color.decode("#F4E8FA"));
+        SectionTable.setForeground(Color.decode("#2E1448"));
+        SectionTable.setFont(new java.awt.Font("Arial", Font.PLAIN, 12));
+        SectionTable.setSelectionBackground(Color.decode("#C8A8D8"));
+        SectionTable.setSelectionForeground(Color.decode("#2E1448"));
+        SectionTable.setShowGrid(true);
+        SectionTable.setGridColor(new Color(140, 104, 160, 25)); 
+        SectionTable.setIntercellSpacing(new java.awt.Dimension(4, 1));
+        SectionTable.getColumnModel().getColumn(5).setCellRenderer(new SectionActionCellRenderer());
+        SectionTable.getColumnModel().getColumn(5).setCellEditor(new SectionActionCellEditor(SectionTable,(javax.swing.JFrame) javax.swing.SwingUtilities.getWindowAncestor(this),this)); 
+        SectionTable.setRowHeight(30);
+    }
+    
+    private void styleTabbedPane() {
+        MainTabbedPane.setUI(new CustomTabUI());
+        MainTabbedPane.setForeground(Color.decode("#2E1448")); 
+        MainTabbedPane.setFont(new Font("Arial", Font.BOLD, 13));
+        StudentScrollPane.setBorder(null);
+        StudentScrollPane.getViewport().setOpaque(true);
+        StudentScrollPane.getViewport().setBackground(Color.decode("#F4E8FA")); 
+        StudentScrollPane.setBorder(BorderFactory.createEmptyBorder());
+        SectionScrollPane.setBorder(null);
+        SectionScrollPane.getViewport().setOpaque(true);
+        SectionScrollPane.getViewport().setBackground(Color.decode("#F4E8FA")); 
+        SectionScrollPane.setBorder(BorderFactory.createEmptyBorder());
+    }
+      
+    class CustomTabUI extends javax.swing.plaf.basic.BasicTabbedPaneUI {
+        private final Color selectedColor = Color.decode("#c8a8d8"); 
+        private final Color unselectedColor = Color.decode("#F4E8FA"); 
+        private final Color selectedTextColor = Color.decode("#2E1448");
+        private final Color unselectedTextColor = Color.decode("#8f6da0");
+
+        @Override
+        protected void installDefaults() {
+            super.installDefaults();
+            contentBorderInsets = new java.awt.Insets(0, 0, 0, 0);
+            tabAreaInsets = new java.awt.Insets(0, 0, 0, 0);
+        }
+        @Override
+        protected void paintTabBackground(java.awt.Graphics g, int tabPlacement, int tabIndex, int x, int y, int w, int h, boolean isSelected) {
+            java.awt.Graphics2D g2 = (java.awt.Graphics2D) g;
+            
+            if (isSelected) {
+                g2.setColor(selectedColor);
+                tabPane.setForegroundAt(tabIndex, selectedTextColor);
+            } else {
+                g2.setColor(unselectedColor);
+                tabPane.setForegroundAt(tabIndex, unselectedTextColor);
+            }
+            g2.fillRect(x, y, w, h);
+        }
+        @Override
+        protected void paintContentBorder(java.awt.Graphics g, int tabPlacement, int selectedIndex) {
+        }
+        @Override
+        protected void paintFocusIndicator(java.awt.Graphics g, int tabPlacement, java.awt.Rectangle[] rects, int tabIndex, java.awt.Rectangle iconRect, java.awt.Rectangle textRect, boolean isSelected) {
+        }
     }
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        MainTabbedPane = new javax.swing.JTabbedPane();
         StudentScrollPane = new javax.swing.JScrollPane();
         StudentTable = new javax.swing.JTable();
+        SectionScrollPane = new javax.swing.JScrollPane();
+        SectionTable = new javax.swing.JTable();
         CollegeCB = new javax.swing.JComboBox<>();
+        YearLevelCB = new javax.swing.JComboBox<>();
+        StatusCB = new javax.swing.JComboBox<>();
         Search = new javax.swing.JTextField();
+        AutoPromoteBlocksC = new javax.swing.JLabel();
         AddStudentC = new javax.swing.JLabel();
-        AutoPromoteC = new javax.swing.JLabel();
         CoursesnCurriC = new javax.swing.JButton();
         SystemC = new javax.swing.JButton();
         DashboardC = new javax.swing.JButton();
@@ -151,10 +353,28 @@ public class StudentManagement extends javax.swing.JPanel {
         FacultyC1 = new com.udj.gui.components.ButtonBG();
         CoursesnCurriC1 = new com.udj.gui.components.ButtonBG();
         SystemC1 = new com.udj.gui.components.ButtonBG();
+        AdminName = new javax.swing.JLabel();
+        AdminID = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
+        CurrentSem = new javax.swing.JLabel();
         StudentMBG = new com.udj.gui.components.ButtonLabelBG();
 
         setOpaque(false);
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        MainTabbedPane.setBackground(new java.awt.Color(244, 232, 250));
+        MainTabbedPane.setTabLayoutPolicy(javax.swing.JTabbedPane.SCROLL_TAB_LAYOUT);
+        MainTabbedPane.setFont(new java.awt.Font("Product Sans", 1, 12)); // NOI18N
+        MainTabbedPane.setOpaque(true);
+        MainTabbedPane.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                MainTabbedPaneMouseClicked(evt);
+            }
+        });
 
         StudentScrollPane.setBackground(new java.awt.Color(238, 221, 242));
         StudentScrollPane.setBorder(null);
@@ -167,7 +387,7 @@ public class StudentManagement extends javax.swing.JPanel {
 
             },
             new String [] {
-                "ID", "Name", "Program", "Year", "Department", "Status", "Actions"
+                "ID", "Name", "Program", "Year Level", "Department", "Status", "Actions"
             }
         ) {
             boolean[] canEdit = new boolean [] {
@@ -186,20 +406,69 @@ public class StudentManagement extends javax.swing.JPanel {
         StudentScrollPane.setViewportView(StudentTable);
         if (StudentTable.getColumnModel().getColumnCount() > 0) {
             StudentTable.getColumnModel().getColumn(0).setResizable(false);
-            StudentTable.getColumnModel().getColumn(0).setPreferredWidth(40);
+            StudentTable.getColumnModel().getColumn(0).setPreferredWidth(95);
             StudentTable.getColumnModel().getColumn(1).setResizable(false);
-            StudentTable.getColumnModel().getColumn(1).setPreferredWidth(90);
+            StudentTable.getColumnModel().getColumn(1).setPreferredWidth(200);
             StudentTable.getColumnModel().getColumn(2).setResizable(false);
+            StudentTable.getColumnModel().getColumn(2).setPreferredWidth(300);
             StudentTable.getColumnModel().getColumn(3).setResizable(false);
-            StudentTable.getColumnModel().getColumn(3).setPreferredWidth(25);
+            StudentTable.getColumnModel().getColumn(3).setPreferredWidth(100);
             StudentTable.getColumnModel().getColumn(4).setResizable(false);
+            StudentTable.getColumnModel().getColumn(4).setPreferredWidth(200);
             StudentTable.getColumnModel().getColumn(5).setResizable(false);
-            StudentTable.getColumnModel().getColumn(5).setPreferredWidth(25);
+            StudentTable.getColumnModel().getColumn(5).setPreferredWidth(90);
             StudentTable.getColumnModel().getColumn(6).setResizable(false);
-            StudentTable.getColumnModel().getColumn(6).setPreferredWidth(45);
+            StudentTable.getColumnModel().getColumn(6).setPreferredWidth(90);
         }
 
-        add(StudentScrollPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(272, 216, 697, 344));
+        MainTabbedPane.addTab("  Student List  ", StudentScrollPane);
+
+        SectionScrollPane.setBackground(new java.awt.Color(238, 221, 242));
+        SectionScrollPane.setBorder(null);
+        SectionScrollPane.setColumnHeaderView(null);
+
+        SectionTable.setAutoCreateRowSorter(true);
+        SectionTable.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        SectionTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Section", "Program", "Year Level", "Capacity", "Status", "Action"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, true
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        SectionTable.setGridColor(new java.awt.Color(143, 109, 160));
+        SectionTable.setOpaque(false);
+        SectionTable.setShowGrid(false);
+        SectionTable.getTableHeader().setResizingAllowed(false);
+        SectionTable.getTableHeader().setReorderingAllowed(false);
+        SectionScrollPane.setViewportView(SectionTable);
+        if (SectionTable.getColumnModel().getColumnCount() > 0) {
+            SectionTable.getColumnModel().getColumn(0).setResizable(false);
+            SectionTable.getColumnModel().getColumn(0).setPreferredWidth(100);
+            SectionTable.getColumnModel().getColumn(1).setResizable(false);
+            SectionTable.getColumnModel().getColumn(1).setPreferredWidth(100);
+            SectionTable.getColumnModel().getColumn(2).setResizable(false);
+            SectionTable.getColumnModel().getColumn(2).setPreferredWidth(100);
+            SectionTable.getColumnModel().getColumn(3).setResizable(false);
+            SectionTable.getColumnModel().getColumn(3).setPreferredWidth(70);
+            SectionTable.getColumnModel().getColumn(4).setResizable(false);
+            SectionTable.getColumnModel().getColumn(4).setPreferredWidth(70);
+            SectionTable.getColumnModel().getColumn(5).setResizable(false);
+            SectionTable.getColumnModel().getColumn(5).setPreferredWidth(70);
+        }
+
+        MainTabbedPane.addTab("  Section Management  ", SectionScrollPane);
+
+        add(MainTabbedPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(272, 216, 697, 344));
 
         CollegeCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ALL", "COS", "COE", "CLA" }));
         CollegeCB.addActionListener(new java.awt.event.ActionListener() {
@@ -208,6 +477,22 @@ public class StudentManagement extends javax.swing.JPanel {
             }
         });
         add(CollegeCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 180, 66, 20));
+
+        YearLevelCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ALL", "First Year", "Second Year", "Third Year", "Fourth Year" }));
+        YearLevelCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                YearLevelCBActionPerformed(evt);
+            }
+        });
+        add(YearLevelCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 180, 110, 20));
+
+        StatusCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ALL", "Regular", "Irregular" }));
+        StatusCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                StatusCBActionPerformed(evt);
+            }
+        });
+        add(StatusCB, new org.netbeans.lib.awtextra.AbsoluteConstraints(454, 180, 90, 20));
 
         Search.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
         Search.setForeground(new java.awt.Color(102, 102, 102));
@@ -230,6 +515,14 @@ public class StudentManagement extends javax.swing.JPanel {
         add(Search, new org.netbeans.lib.awtextra.AbsoluteConstraints(793, 103, 130, 17));
         Search.setOpaque(false);
 
+        AutoPromoteBlocksC.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        AutoPromoteBlocksC.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                AutoPromoteBlocksCMouseClicked(evt);
+            }
+        });
+        add(AutoPromoteBlocksC, new org.netbeans.lib.awtextra.AbsoluteConstraints(775, 170, 85, 22));
+
         AddStudentC.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         AddStudentC.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -237,14 +530,6 @@ public class StudentManagement extends javax.swing.JPanel {
             }
         });
         add(AddStudentC, new org.netbeans.lib.awtextra.AbsoluteConstraints(880, 170, 70, 22));
-
-        AutoPromoteC.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        AutoPromoteC.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                AutoPromoteCMouseClicked(evt);
-            }
-        });
-        add(AutoPromoteC, new org.netbeans.lib.awtextra.AbsoluteConstraints(773, 170, 86, 22));
 
         CoursesnCurriC.setBorderPainted(false);
         CoursesnCurriC.setContentAreaFilled(false);
@@ -336,6 +621,38 @@ public class StudentManagement extends javax.swing.JPanel {
         SystemC1.setContentAreaFilled(false);
         add(SystemC1, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 472, 160, 38));
 
+        AdminName.setFont(new java.awt.Font("Product Sans", 1, 10)); // NOI18N
+        AdminName.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        add(AdminName, new org.netbeans.lib.awtextra.AbsoluteConstraints(755, 13, 200, 30));
+
+        AdminID.setFont(new java.awt.Font("Arial", 0, 8)); // NOI18N
+        AdminID.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        AdminID.setToolTipText("");
+        add(AdminID, new org.netbeans.lib.awtextra.AbsoluteConstraints(815, 13, 140, 50));
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
+        jLabel1.setText("by College:");
+        add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 165, -1, -1));
+
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        jLabel2.setText("Filter");
+        add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 150, -1, -1));
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
+        jLabel3.setText("by Year Level:");
+        add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 165, -1, -1));
+
+        jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
+        jLabel4.setText("by Status:");
+        add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(455, 165, -1, -1));
+
+        jLabel5.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
+        jLabel5.setText("Current Sem:");
+        add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 165, -1, -1));
+
+        CurrentSem.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        add(CurrentSem, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 170, 220, 40));
+
         StudentMBG.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/SMBG.png"))); // NOI18N
         add(StudentMBG, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 600));
     }// </editor-fold>//GEN-END:initComponents
@@ -359,7 +676,7 @@ public class StudentManagement extends javax.swing.JPanel {
     }//GEN-LAST:event_SearchActionPerformed
 
     private void CollegeCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CollegeCBActionPerformed
-        loadStudentData();
+        refreshTable();
     }//GEN-LAST:event_CollegeCBActionPerformed
 
     private void AddStudentCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_AddStudentCMouseClicked
@@ -370,12 +687,9 @@ public class StudentManagement extends javax.swing.JPanel {
         });
     }//GEN-LAST:event_AddStudentCMouseClicked
 
-    private void AutoPromoteCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_AutoPromoteCMouseClicked
-
-    }//GEN-LAST:event_AutoPromoteCMouseClicked
-
     private void DashboardCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_DashboardCMouseClicked
         parentFrame.showDashboard();
+        refreshTable();
     }//GEN-LAST:event_DashboardCMouseClicked
 
     private void DashboardCMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_DashboardCMouseEntered
@@ -403,6 +717,7 @@ public class StudentManagement extends javax.swing.JPanel {
 
     private void CoursesnCurriCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_CoursesnCurriCMouseClicked
         parentFrame.showPanel("COURSES_AND_CURRICULUM");
+        refreshTable();
     }//GEN-LAST:event_CoursesnCurriCMouseClicked
 
     private void CoursesnCurriCMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_CoursesnCurriCMouseEntered
@@ -416,6 +731,7 @@ public class StudentManagement extends javax.swing.JPanel {
 
     private void SystemCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SystemCMouseClicked
         parentFrame.showPanel("SYSTEM_AND_ACCOUNT");
+        refreshTable();
     }//GEN-LAST:event_SystemCMouseClicked
 
     private void SystemCMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SystemCMouseEntered
@@ -427,22 +743,80 @@ public class StudentManagement extends javax.swing.JPanel {
         SystemC1.setVisible(false);
     }//GEN-LAST:event_SystemCMouseExited
 
+    private void MainTabbedPaneMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_MainTabbedPaneMouseClicked
+        refreshTable();
+    }//GEN-LAST:event_MainTabbedPaneMouseClicked
+
+    private void YearLevelCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_YearLevelCBActionPerformed
+        refreshTable();
+    }//GEN-LAST:event_YearLevelCBActionPerformed
+
+    private void StatusCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_StatusCBActionPerformed
+        refreshTable();
+    }//GEN-LAST:event_StatusCBActionPerformed
+
+    private void AutoPromoteBlocksCMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_AutoPromoteBlocksCMouseClicked
+        String currentSem = com.udj.logic.SystemConfigManager.getSemester();
+        boolean isFirstSem = currentSem.startsWith("1st");
+        String targetSem = isFirstSem ? "2nd Semester" : "1st Semester";
+        boolean hasCurrentSched = com.udj.logic.ScheduleManager.hasSchedulesForSem(currentSem);
+
+        if (!hasCurrentSched) {
+            javax.swing.JOptionPane.showMessageDialog(this, 
+                "CANNOT PROCEED WITH BATCH PROMOTION.\n\n" +
+                "Reason: No schedules found in the system.\n" +
+                "Please encode the schedule for [" + currentSem + "] first.", 
+                "Batch Promotion Blocked", 
+                javax.swing.JOptionPane.ERROR_MESSAGE);
+            return; 
+        }
+
+        String actionType = isFirstSem ? "PROCEED TO 2ND SEMESTER" : "PROMOTE TO NEXT YEAR LEVEL";
+
+        int confirm = javax.swing.JOptionPane.showConfirmDialog(this, 
+            "SYSTEM CHECK PASSED. Ready to Promote.\n\n" +
+            "Current: " + currentSem + "\n" +
+            "Target:  " + targetSem + "\n" +
+            "Action:  " + actionType + "\n\n" +
+            "All active students will be moved automatically.\n",
+            "Confirm Batch Promotion", javax.swing.JOptionPane.YES_NO_OPTION, javax.swing.JOptionPane.WARNING_MESSAGE);
+
+        if (confirm == javax.swing.JOptionPane.YES_OPTION) {
+            String result = com.udj.logic.BlockManager.promoteAllBlocks();   
+            javax.swing.JOptionPane.showMessageDialog(this, result);
+            refreshTable(); 
+        }
+    }//GEN-LAST:event_AutoPromoteBlocksCMouseClicked
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel AddStudentC;
-    private javax.swing.JLabel AutoPromoteC;
+    private javax.swing.JLabel AdminID;
+    private javax.swing.JLabel AdminName;
+    private javax.swing.JLabel AutoPromoteBlocksC;
     private javax.swing.JComboBox<String> CollegeCB;
     private javax.swing.JButton CoursesnCurriC;
     private javax.swing.JButton CoursesnCurriC1;
+    private javax.swing.JLabel CurrentSem;
     private javax.swing.JButton DashboardC;
     private javax.swing.JButton DashboardC1;
     private javax.swing.JButton FacultyC;
     private javax.swing.JButton FacultyC1;
+    private javax.swing.JTabbedPane MainTabbedPane;
     private javax.swing.JTextField Search;
+    private javax.swing.JScrollPane SectionScrollPane;
+    private javax.swing.JTable SectionTable;
+    private javax.swing.JComboBox<String> StatusCB;
     private javax.swing.JButton StudentC1;
     private javax.swing.JLabel StudentMBG;
     private javax.swing.JScrollPane StudentScrollPane;
     private javax.swing.JTable StudentTable;
     private javax.swing.JButton SystemC;
     private javax.swing.JButton SystemC1;
+    private javax.swing.JComboBox<String> YearLevelCB;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
     // End of variables declaration//GEN-END:variables
 }

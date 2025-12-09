@@ -1,1 +1,5 @@
-UDJ-T-0001|BAYANI, Elaiza Mae P.,|Engineering Department|Part-Time|College of Engineering|elaizabayani@udj.edu.ph|Manila City
+UDJ-T-0001|BAYANI, Elaiza Mae|Engineering Department|Full Time|College of Engineering|elai@udj.edu.ph|Manila City
+UDJ-T-0002|CORTO, May|Computer Studies Department|Part-Time|College of Science|meia@udj.edu.ph|Manila City
+UDJ-T-0003|DE GUZMAN, Joveylaine|General Education Department|Full Time|College of Science|joveylaine@udj.edu.ph|Manila City
+UDJ-T-0004|GUTEZA, Amiel Riche|Management Department|Part-Time|College of Liberal Arts|amielguteza@udj.edu.ph|Manila City
+UDJ-T-0005|JEON, Wonwoo|Computer Studies Department|Full Time|College of Science|jeonwonwoo@udj.edu.ph|Manila City

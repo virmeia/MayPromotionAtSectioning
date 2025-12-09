@@ -65,22 +65,12 @@ public class AdminLogin extends javax.swing.JFrame {
         jPasswordField1.setBackground(new java.awt.Color(248, 240, 252));
         jPasswordField1.setBorder(null);
         jPasswordField1.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        jPasswordField1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jPasswordField1ActionPerformed(evt);
-            }
-        });
         jPanel1.add(jPasswordField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 194, 190, 20));
 
         UsernameF.setBackground(new java.awt.Color(249, 243, 253));
         UsernameF.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
         UsernameF.setBorder(null);
         UsernameF.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        UsernameF.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                UsernameFActionPerformed(evt);
-            }
-        });
         jPanel1.add(UsernameF, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 150, 190, 20));
 
         jLabel5.setForeground(new java.awt.Color(46, 20, 72));
@@ -163,17 +153,8 @@ public class AdminLogin extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void UsernameFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_UsernameFActionPerformed
-   
-    }//GEN-LAST:event_UsernameFActionPerformed
-
-    private void jPasswordField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jPasswordField1ActionPerformed
-     
-    }//GEN-LAST:event_jPasswordField1ActionPerformed
-
     private void LoginButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_LoginButtonMouseClicked
-        LoginBHover.setOpaque(true);
-         String username = UsernameF.getText().trim();
+        String username = UsernameF.getText().trim();
         String password = new String(jPasswordField1.getPassword());
 
         if (username.isEmpty() || password.isEmpty()) {
@@ -189,12 +170,12 @@ public class AdminLogin extends javax.swing.JFrame {
             switch (role) {
                 case "ADMIN" -> {
                     JOptionPane.showMessageDialog(this, "Login successful!", "Welcome", JOptionPane.INFORMATION_MESSAGE);
+                    this.dispose();
                       if (mainAppFrame != null) { 
                         mainAppFrame.dispose();
                     }
-                    AdminDB admindb = new AdminDB(); 
-                    admindb.setVisible(true);
-                    this.dispose(); 
+  
+                    new AdminDB(username).setVisible(true);
                 }
                 case "TEACHER", "STUDENT" -> {
                     JOptionPane.showMessageDialog(this, "This account is not for student login. Please use the appropriate login screen.", "Wrong Login", JOptionPane.WARNING_MESSAGE);
