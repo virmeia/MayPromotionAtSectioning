@@ -34,6 +34,7 @@ C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\gui\FacultyM
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\gui\FAddSaveConfirm.java
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\gui\FEditSaveConfirm.java
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\gui\GradesScreen.java
+C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\gui\IrregularScheduleDialog.java
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\gui\Logout.java
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\gui\MainScreen.java
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\gui\ManageSection.java
@@ -79,6 +80,7 @@ C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\logic\Schedu
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\logic\ScheduleUtils.java
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\logic\Student.java
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\logic\StudentGrade.java
+C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\logic\StudentLoadManager.java
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\logic\StudentManager.java
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\logic\StudentProfileData.java
 C:\Users\corto\Documents\NetBeansProjects\UDJ\src\main\java\com\udj\logic\SystemConfigManager.java

@@ -96,13 +96,14 @@ public class BlockManager {
                     boolean hasDeficiency = GradeManager.hasDeficiency(id);
                     
                     if (!hasDeficiency) {
-                        student[9] = nextBlock;      
-                        student[5] = nextYearLevel;  
-                        student[6] = "Regular";      
+                        student[9] = nextBlock;       
+                        student[5] = nextYearLevel;   
+                        student[6] = "Regular";       
                         promotedCount++;
                     } else {
-                        student[9] = "N/A";          
-                        student[6] = "Irregular";   
+                        student[9] = nextBlock;          
+                        student[5] = nextYearLevel;      
+                        student[6] = "Irregular";    
                         irregularCount++;
                     }
                 }
@@ -115,7 +116,7 @@ public class BlockManager {
         }
 
         return savePromotedData(updatedStudents) ? 
-               "Promotion Complete!\nPromoted: " + promotedCount + "\nIrregular: " + irregularCount :
+               "Promotion Complete!\nRegular (Promoted): " + promotedCount + "\nIrregular (Moved Up): " + irregularCount :
                "Error saving promotion data.";
     }
 
@@ -140,7 +141,7 @@ public class BlockManager {
             String status = s[6];
             String block = s[9].trim();
             
-            if (block.equalsIgnoreCase("N/A") || status.equalsIgnoreCase("Irregular") || 
+            if (block.equalsIgnoreCase("N/A") || 
                 status.equalsIgnoreCase("Graduated") || status.equalsIgnoreCase("Dropped")) {
                 updatedStudents.add(s);
                 continue;
@@ -148,32 +149,42 @@ public class BlockManager {
 
             boolean hasDeficiency = GradeManager.hasDeficiency(id);
             
-            if (hasDeficiency) {
-                s[9] = "N/A";
-                s[6] = "Irregular";
-                irregCount++;
-            } else {
-                if (isFirstSem) {
-                    // Retention logic (1st -> 2nd Sem)
-                    blocksToCreate.add(block + "|" + s[2] + "|" + yearLevel + "|2nd Semester");
-                    promotedCount++;
+            if (isFirstSem) {
+                blocksToCreate.add(block + "|" + s[2] + "|" + yearLevel + "|2nd Semester");
+                
+                if (hasDeficiency) {
+                    s[6] = "Irregular"; 
+                    irregCount++;
                 } else {
-                    // Promotion logic (2nd Sem -> Next Year)
-                    String nextYearVal = getNextYearLevel(yearLevel);
-                    
-                    if (nextYearVal.equals("Graduated")) {
-                        s[6] = "Graduated";
-                        s[9] = "N/A";
-                        gradCount++;
+                    promotedCount++;
+                }
+            } else {
+                String nextYearVal = getNextYearLevel(yearLevel);
+                
+                if (nextYearVal.equals("Graduated")) {
+                    if (!hasDeficiency) {
+                         s[6] = "Graduated";
+                         s[9] = "N/A";
+                         gradCount++;
                     } else {
-                        String nextBlock = getNextBlockName(block);
-                        s[5] = nextYearVal; 
-                        s[9] = nextBlock;   
+                        s[6] = "Irregular";
+                        irregCount++;
+                    }
+                } else {
+                    String nextBlock = getNextBlockName(block);
+                    
+                    s[5] = nextYearVal; 
+                    s[9] = nextBlock;   
+                    
+                    if (hasDeficiency) {
+                        s[6] = "Irregular"; 
+                        irregCount++;
+                    } else {
                         s[6] = "Regular";   
-                        
-                        blocksToCreate.add(nextBlock + "|" + s[2] + "|" + nextYearVal + "|1st Semester");
                         promotedCount++;
                     }
+                    
+                    blocksToCreate.add(nextBlock + "|" + s[2] + "|" + nextYearVal + "|1st Semester");
                 }
             }
             updatedStudents.add(s);
@@ -188,7 +199,7 @@ public class BlockManager {
         }
 
         if (savePromotedData(updatedStudents)) {
-            return String.format("Batch Processing Complete!\n\nMoved/Promoted: %d\nMarked Irregular: %d\nGraduated: %d", 
+            return String.format("Batch Processing Complete!\n\nRegular (Promoted): %d\nIrregular (Moved Up): %d\nGraduated: %d", 
                 promotedCount, irregCount, gradCount);
         } else {
             return "Error saving student data.";
@@ -263,4 +274,4 @@ public class BlockManager {
             default -> "1";
         };
     }
-}   
+}

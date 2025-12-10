@@ -1,4 +1,5 @@
 com\udj\gui\ScheduleScreen.class
+com\udj\gui\IrregularScheduleDialog$6.class
 com\udj\gui\AddStudent$5.class
 com\udj\gui\TeacherMainScreen.class
 com\udj\gui\StatusEvaluationPanel$3.class
@@ -48,6 +49,7 @@ com\udj\gui\EditProfile.class
 com\udj\gui\StudentManagement$9.class
 com\udj\gui\MainScreen$2.class
 com\udj\gui\FacultyManagement$4.class
+com\udj\logic\StudentLoadManager.class
 com\udj\gui\StudentProfileMain.class
 com\udj\gui\SystemAccountManagement$12.class
 com\udj\gui\EditFaculty$1.class
@@ -89,10 +91,12 @@ com\udj\gui\CoursesCurriculumManagement$3.class
 com\udj\gui\SystemAccountManagement$14.class
 com\udj\gui\AddStudent$2.class
 com\udj\gui\StudentActionPanel.class
+com\udj\gui\IrregularScheduleDialog$3.class
 com\udj\gui\DeleteFaculty.class
 com\udj\logic\Teacher.class
 com\udj\gui\AddSaveConfirm.class
 com\udj\gui\EnterSecurityKey$3.class
+com\udj\gui\IrregularScheduleDialog$4.class
 com\udj\gui\SchedulePanel$5.class
 com\udj\gui\StudentsGradesPanel$2.class
 com\udj\gui\StudentsGradesPanel$8.class
@@ -134,12 +138,14 @@ com\udj\gui\SystemAccountManagement$17.class
 com\udj\gui\EditSaveConfirm.class
 com\udj\logic\Person.class
 com\udj\gui\AddAdmin.class
+com\udj\gui\IrregularScheduleDialog$1.class
 com\udj\gui\AddStudent$3.class
 com\udj\gui\SchedulePanel$2.class
 com\udj\gui\SystemAccountManagement$3.class
 com\udj\logic\ScheduleManager.class
 com\udj\gui\SchedulePanel$3.class
 com\udj\gui\AddStudent.class
+com\udj\gui\IrregularScheduleDialog$2.class
 com\udj\gui\StudentsGradesPanel$6.class
 com\udj\gui\AddStudent$4.class
 com\udj\gui\SystemAccountManagement$16.class
@@ -174,6 +180,7 @@ com\udj\gui\MainScreen$3.class
 com\udj\gui\StudentLogin$2.class
 com\udj\gui\StatusEvaluationPanel$4.class
 com\udj\gui\ViewAdminProfile$2.class
+com\udj\gui\IrregularScheduleDialog$5.class
 com\udj\gui\SystemActionPanel.class
 com\udj\gui\CoursesCurriculumManagement$1.class
 com\udj\gui\StatusEvaluationPanel.class
@@ -274,6 +281,7 @@ com\udj\gui\GradesScreen$2.class
 com\udj\gui\CreateAll$3.class
 com\udj\gui\StudentManagement$4.class
 com\udj\gui\StudentProfileMain$1.class
+com\udj\gui\IrregularScheduleDialog.class
 com\udj\gui\FacultyManagement$7.class
 com\udj\gui\ViewStudentsPanel.class
 com\udj\gui\Logout$2.class

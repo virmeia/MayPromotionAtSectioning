@@ -1,3 +1,7 @@
-ID1,Subject1,3,Computer Studies,First Year,2nd Semester
-ID2,GeneralSub2,3,General Education,All,Any Semester
-ID3,Subject3,2,Computer Studies,Second Year,Any Semester
+CS1,Introduction to Computing,3,Computer Studies,First Year,1st Semester
+CS2,Computer Programming,3,Computer Studies,First Year,1st Semester
+CS3,Human Computer Interaction,3,Computer Studies,First Year,2nd Semester
+CS4,Object Oriented Programming,3,Computer Studies,Second Year,1st Semester
+GE1,Ethics,3,General Education,All,Any Semester
+GE2,Understanding the Self,3,General Education,All,Any Semester
+ENG1,Calculus,3,Engineering,First Year,1st Semester

@@ -65,12 +65,15 @@ public class StudentsGradesPanel extends javax.swing.JPanel {
         }
     }
     
-    private void loadStudentsForSubject(String courseCode) {
+   private void loadStudentsForSubject(String courseCode) {
         DefaultTableModel model = (DefaultTableModel) StudGradesTable.getModel();
         model.setRowCount(0);
         
         String teacherName = parentFrame.getCurrentTeacherName();
+        // Keep track of added IDs to prevent duplicates
+        Set<String> addedIDs = new HashSet<>(); 
  
+        // 1. Identify which sections (blocks) this teacher handles for this subject
         Set<String> targetBlocks = new HashSet<>();
         List<String[]> schedules = ScheduleManager.getAllSchedules();
         
@@ -82,17 +85,47 @@ public class StudentsGradesPanel extends javax.swing.JPanel {
         
         List<String[]> allStudents = StudentManager.getAllStudents();
         
+        // 2. Load REGULAR Students (Main Block matches Teacher's Section)
         for (String[] student : allStudents) {
             if (student.length > 9) {
                 String block = student[9].trim();
                 
                 if (targetBlocks.contains(block)) {
                     String studentID = student[0];
-                    String name = student[1];
-                    String[] grades = GradeManager.getStudentGrade(studentID, courseCode);
-                    model.addRow(new Object[]{
-                        studentID, name, grades[0], grades[1], grades[2], grades[3], grades[4]
-                    });
+                    if (!addedIDs.contains(studentID)) {
+                        String name = student[1];
+                        String[] grades = GradeManager.getStudentGrade(studentID, courseCode);
+                        model.addRow(new Object[]{
+                            studentID, name, grades[0], grades[1], grades[2], grades[3], grades[4]
+                        });
+                        addedIDs.add(studentID);
+                    }
+                }
+            }
+        }
+        
+        // 3. Load IRREGULAR Students (Seat-ins from StudentLoads.txt) [NEW LOGIC]
+        // Iterate through each block the teacher handles to see if anyone is seating in.
+        for (String block : targetBlocks) {
+            // Retrieve list of IDs seating in this block for this subject
+            List<String> irregularIDs = com.udj.logic.StudentLoadManager.getIrregularsInSection(block, courseCode);
+            
+            for (String irregID : irregularIDs) {
+                if (addedIDs.contains(irregID)) continue; // Skip if already added
+
+                // Find student details (Name) from main student list
+                for (String[] student : allStudents) {
+                    if (student[0].equals(irregID)) {
+                        String name = student[1];
+                        String[] grades = GradeManager.getStudentGrade(irregID, courseCode); // Grades are fetched by ID, so this works fine
+                        
+                        // Add to table with a tag so the teacher knows
+                        model.addRow(new Object[]{
+                            irregID, name + " (Seat-In)", grades[0], grades[1], grades[2], grades[3], grades[4]
+                        });
+                        addedIDs.add(irregID);
+                        break; 
+                    }
                 }
             }
         }
@@ -165,8 +198,6 @@ public class StudentsGradesPanel extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        StudGradesTable.setFillsViewportHeight(true);
-        StudGradesTable.setPreferredSize(new java.awt.Dimension(70, 110));
         StudGradesTable.setRowHeight(25);
         StudGradesScrollPane.setViewportView(StudGradesTable);
         if (StudGradesTable.getColumnModel().getColumnCount() > 0) {

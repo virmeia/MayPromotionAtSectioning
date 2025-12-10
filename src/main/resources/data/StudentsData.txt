@@ -1,1 +1,10 @@
-UDJ-25-0001|ALPHA, One Eno|Bachelor of Science in Information Technology|Computer Studies Department|College of Science|First Year|Regular|aoe@udj.edu.ph|Manila City|BSIT-1A
+UDJ-25-0001|ALBERTO, Rain Sidney G.|Bachelor of Science in Information Technology|Computer Studies Department|College of Science|First Year|Regular|student1@udj.edu.ph|Manila City|BSIT-1A
+UDJ-25-0002|ALONER, Xylym Josh|Bachelor of Science in Information Technology|Computer Studies Department|College of Science|First Year|Regular|student2@udj.edu.ph|Manila City|BSIT-1A
+UDJ-25-0003|ANCHETA, Neil Brian C.|Bachelor of Science in Information Technology|Computer Studies Department|College of Science|First Year|Regular|student3@udj.edu.ph|Manila City|BSIT-1A
+UDJ-25-0004|AQUINO, Student Four|Bachelor of Science in Information Technology|Computer Studies Department|College of Science|First Year|Regular|student4@udj.edu.ph|Manila City|BSIT-1A
+UDJ-25-0005|BAUTISTA, Student Five|Bachelor of Science in Information Technology|Computer Studies Department|College of Science|First Year|Regular|student5@udj.edu.ph|Manila City|BSIT-1A
+UDJ-25-0006|BAYANI, Student Six|Bachelor of Science in Information Technology|Computer Studies Department|College of Science|First Year|Regular|student6@udj.edu.ph|Manila City|BSIT-1A
+UDJ-25-0007|BENEDICTO, Student Seven|Bachelor of Science in Information Technology|Computer Studies Department|College of Science|First Year|Regular|student7@udj.edu.ph|Manila City|BSIT-1A
+UDJ-25-0008|BERRY, Student Eight|Bachelor of Science in Information Technology|Computer Studies Department|College of Science|First Year|Regular|student8@udj.edu.ph|Manila City|BSIT-1A
+UDJ-25-0009|BOCAL, Student Nine|Bachelor of Science in Information Technology|Computer Studies Department|College of Science|First Year|Regular|student9@udj.edu.ph|Manila City|BSIT-1A
+UDJ-25-0010|BRAZIL, Student Ten|Bachelor of Science in Information Technology|Computer Studies Department|College of Science|First Year|Regular|student10@udj.edu.ph|Manila City|BSIT-1A
